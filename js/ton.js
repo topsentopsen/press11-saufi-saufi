@@ -84,6 +84,22 @@
     return out;
   }
 
+  // v0.38 Audio-Feinschliff: Effekte gedrosselt (gleicher Effekt höchstens alle FX_ABSTAND s), damit Dauerdrücken
+  // keinen Klangbrei stapelt. Rückgabe true = spielen.
+  var FX_ABSTAND = 0.06;
+  function drossel(stand, name, zeit, abstand) {
+    if (!stand) return true;
+    var min = abstand != null ? abstand : FX_ABSTAND;
+    if (stand[name] != null && zeit - stand[name] < min) return false;
+    stand[name] = zeit;
+    return true;
+  }
+  // Ducking: Musik kurz leiser unter großen Ansagen (Rundenglocke, Taufe). Pegel 0..1 relativ zur aktuellen Musiklautstärke.
+  var DUCK = { tief: 0.35, rein: 0.05, raus: 0.4 };
+  // Minispiel-Treffer je Spiel etwas anders gestimmt (Deckel hell, Hammer dumpf, Zapfen weich).
+  var TREFFER_TON = { deckel: 1175, prost: 1568, krug: 784, dampfhammer: 220, sinnlos: 1318, kings: 1047, flunky: 932, rhytmus: 659, truth: 880, maexle: 988, shottrain: 1397 };
+  function trefferFreq(id) { return TREFFER_TON[id] || 1047; }
+
   var HINWEIS_TIPPEN = 'Tippen für Ton';
   var HINWEIS_STUMMSCHALTER = 'Kein Ton? Stummschalter am iPhone prüfen';
 
@@ -123,7 +139,7 @@
   function erstelle(win) {
     var Ctor = win && (win.AudioContext || win.webkitAudioContext);
     var t = { ctx: null, gestartet: false, entsperrt: false, stummHinweisGezeigt: false, stumm: false, musikAn: false, ebene: 0, bpm: BPM, tief: false, boost: false, verfuegbar: !!Ctor,
-      step: 0, takt: 0, naechste: 0, timer: null, beatStart: 0, bestaetigt: false };
+      step: 0, takt: 0, naechste: 0, timer: null, beatStart: 0, bestaetigt: false, fxStand: {}, duckBis: 0 };
     var master, musikBus, padBus, musikFilter, filter, rausch, kickShaper, kickGain;
 
     function makeShaperCurve(amount) {
@@ -359,7 +375,19 @@
       return ph < 0.2 || ph > 0.85;
     };
 
-    function fx(fn) { return function () { if (!t.gestartet || !t.ctx || t.stumm) return; var args = arguments; try { fn(now() + 0.01, args); } catch (e) { /* kein Ton ist besser als ein Absturz */ } }; }
+    function fx(fn, name) { return function () { if (!t.gestartet || !t.ctx || t.stumm) return; if (name && !drossel(t.fxStand, name, now())) return; var args = arguments; try { fn(now() + 0.01, args); } catch (e) { /* kein Ton ist besser als ein Absturz */ } }; }
+    // Musik unter einer Ansage kurz absenken und weich zurückholen (nur WebAudio-Beat, MP3/YouTube unberührt).
+    t.duck = function (sek) {
+      if (!t.ctx || !musikBus || t.musikAus) return false;
+      var z = now(), ziel = t.intGain != null ? t.intGain : 0.55, dauer = Math.max(0.3, +sek || 1);
+      try {
+        musikBus.gain.cancelScheduledValues(z);
+        musikBus.gain.setTargetAtTime(ziel * DUCK.tief, z, DUCK.rein);
+        musikBus.gain.setTargetAtTime(ziel, z + dauer, DUCK.raus);
+      } catch (e) { return false; }
+      t.duckBis = z + dauer;
+      return true;
+    };
     t.prost = fx(function (z, args) {
       var spec = prostTon(args && args[0]);
       var w0 = spec.welle[0], w1 = spec.welle[1], dauer = spec.dauer || 0.3;
@@ -367,16 +395,24 @@
       osz(w1, spec.freq[1], z + 0.02, dauer * 0.85, spec.vol[1], master);
       if (spec.knall) knall(z, 0.05, spec.knallVol || 0.12, spec.knall, master);
     });
-    t.schluck = fx(function (z) { osz('sine', 220, z, 0.12, 0.25, master, 120); osz('sine', 180, z + 0.14, 0.1, 0.2, master, 100); });
+    // v0.38: Minispiel-Feedback. Treffer = kurzer heller Klick je Spiel, Fehler = dumpfer Doppel-Buzz, Roulette = Ticken + Auflösung.
+    t.treffer = fx(function (z, args) { var f = trefferFreq(args && args[0]); osz('triangle', f, z, 0.07, 0.12, master); osz('sine', f * 1.5, z + 0.03, 0.06, 0.06, master); }, 'treffer');
+    t.fehler = fx(function (z) { osz('square', 140, z, 0.12, 0.09, master, 90); osz('square', 110, z + 0.1, 0.16, 0.08, master, 70); }, 'fehler');
+    t.roulette = fx(function (z, args) {
+      for (var i = 0; i < 5; i++) osz('square', 1200 - i * 120, z + i * 0.09, 0.03, 0.05, master);
+      if (args && args[0]) { osz('sine', 523, z + 0.5, 0.3, 0.12, master); osz('sine', 784, z + 0.6, 0.35, 0.1, master); }
+      else knall(z + 0.5, 0.12, 0.18, 2500, master);
+    }, 'roulette');
+    t.schluck = fx(function (z) { osz('sine', 220, z, 0.12, 0.25, master, 120); osz('sine', 180, z + 0.14, 0.1, 0.2, master, 100); }, 'schluck');
     t.umfall = fx(function (z) { osz('sawtooth', 300, z, 0.7, 0.25, master, 40); });
     t.glocke = fx(function (z) { osz('triangle', 880, z, 0.8, 0.25, master); osz('triangle', 1320, z, 0.6, 0.15, master); });
     t.tuer = fx(function (z) { knall(z, 0.12, 0.25, 300, master); osz('sine', 120, z, 0.1, 0.2, master, 70); });
-    t.pling = fx(function (z) { osz('square', 988, z, 0.08, 0.08, master); osz('square', 1318, z + 0.07, 0.1, 0.08, master); });
+    t.pling = fx(function (z) { osz('square', 988, z, 0.08, 0.08, master); osz('square', 1318, z + 0.07, 0.1, 0.08, master); }, 'pling');
     // Kurzer Bing nach einer gelungenen Aktion. fx() bleibt still, wenn stumm oder noch kein Kontext.
     t.bing = fx(function (z) {
       osz('sine', 880, z, 0.08, 0.11, master);
       osz('sine', 1318, z + 0.055, 0.11, 0.07, master);
-    });
+    }, 'bing');
     t.boostFx = fx(function (z) { for (var i = 0; i < 8; i++) osz('sawtooth', 300 + i * 150, z + i * 0.05, 0.4, 0.08, master); });
     t.fanfare = fx(function (z) { [60, 64, 67, 72, 76].forEach(function (m, i) { osz('square', mtof(m), z + i * 0.12, 0.35, 0.1, master); }); });
     t.verloren = fx(function (z) { [64, 62, 60, 55].forEach(function (m, i) { osz('triangle', mtof(m), z + i * 0.28, 0.5, 0.18, master); }); });
@@ -387,6 +423,7 @@
     BPM: BPM, AUSWAHL_BPM: AUSWAHL_BPM, BEAT: BEAT, noten: noten, auswahlNoten: auswahlNoten, skalaNote: skalaNote, mtof: mtof, erstelle: erstelle, intensitaet: intensitaet,
     PROST_TON: PROST_TON, prostTon: prostTon,
     HINWEIS_TIPPEN: HINWEIS_TIPPEN, HINWEIS_STUMMSCHALTER: HINWEIS_STUMMSCHALTER,
-    stummerPuffer: stummerPuffer, spieleStumm: spieleStumm, zustandGesperrt: zustandGesperrt
+    stummerPuffer: stummerPuffer, spieleStumm: spieleStumm, zustandGesperrt: zustandGesperrt,
+    FX_ABSTAND: FX_ABSTAND, drossel: drossel, DUCK: DUCK, TREFFER_TON: TREFFER_TON, trefferFreq: trefferFreq
   };
 })(globalThis);

@@ -5,7 +5,7 @@ var fs = require('fs'), path = require('path'), vm = require('vm');
 
 var ROOT = path.join(__dirname, '..');
 // Reihenfolge wie die Script-Tags in index.html
-var DATEIEN = ['js/rng', 'js/uhr', 'js/charaktere', 'js/getraenke', 'js/essen', 'js/pegel', 'js/cheats', 'js/runden', 'js/ereignisse', 'js/minispiele', 'js/punkte', 'js/hinweise',
+var DATEIEN = ['js/rng', 'js/uhr', 'js/charaktere', 'js/getraenke', 'js/essen', 'js/pegel', 'js/cheats', 'js/runden', 'js/ereignisse', 'js/minispiele', 'js/trinkspiele', 'js/punkte', 'js/hinweise',
   'js/speicher', 'js/karte', 'js/motocross', 'js/mxevent', 'js/s21', 'js/elon', 'js/frech', 'js/motiv', 'js/pfad', 'js/kamera', 'js/eingabe', 'js/spieler', 'js/npcs', 'js/stadtvolk', 'js/ton', 'music/playlist', 'js/musik', 'js/gfx', 'js/szene', 'js/innen', 'js/partikel', 'js/render', 'js/main'];
 
 function ladeKontext(extra) {
@@ -790,7 +790,7 @@ test('39 Teamstimmung 0: eigener Titel statt Umgefallen/Press F', function () {
   gleich(t.S.zustand, 'ende'); gleich(t.S.ende.wertung.titel, 'Feierabend');
   wahr(/weitergezogen/.test(t.S.ende.wertung.kopf)); wahr(/Teamstimmung 0/.test(t.S.ende.grund));
   wahr(t.S.ende.wertung.kopf.indexOf('Press F') < 0);
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   wahr(D.Gfx.MIN_SCHRIFT <= 7);
 });
 
@@ -845,9 +845,9 @@ test('42 DPR-Begrenzung: MAX_DPR = 2, setzeAufloesung und begrenzDpr kappen', fu
   wahr(sk === R.canvas.width / R.W, 'Skala konsistent');
   var main = fs.readFileSync(path.join(ROOT, 'js', 'main.js'), 'utf8');
   wahr(/begrenzDpr|MAX_DPR/.test(main), 'main nutzt DPR-Begrenzung');
-  wahr(/VERSION\s*=\s*['"]0\.37['"]/.test(main), 'VERSION 0.28');
+  wahr(/VERSION\s*=\s*['"]0\.38['"]/.test(main), 'VERSION 0.28');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  wahr(/main\.js\?v=0\.37/.test(html), 'Cache-Buster v=0.25');
+  wahr(/main\.js\?v=0\.38/.test(html), 'Cache-Buster v=0.25');
 });
 
 test('43 Hochformat-Layout: Playlist und Menues passen in PORT_H', function () {
@@ -1363,11 +1363,11 @@ test('72 Quer BASE 320x176: VH == H/zoom, Flaeche >= 3', function () {
 
 test('73 Versionen: VERSION 0.13, ?v=0.13, README v10, Bau-Bericht v10', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0, 'Cache-Buster vorhanden');
-  vs.forEach(function (v) { gleich(v, '?v=0.37', 'Cache-Buster ' + v); });
+  vs.forEach(function (v) { gleich(v, '?v=0.38', 'Cache-Buster ' + v); });
   var readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v13/.test(readme), 'README Neu in v13');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v13.md')), 'bau-bericht-v13.md');
@@ -1665,11 +1665,11 @@ test('82 Stick: Totzone, cancel=0, zweiter Finger ignoriert, E gleichzeitig', fu
 
 test('83 Versionen: VERSION 0.13, ?v=0.13, README v10, Bau-Bericht v10', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0, 'Cache-Buster');
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
   var readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v13/.test(readme), 'README Neu in v13');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v13.md')), 'bau-bericht-v13.md');
@@ -2039,10 +2039,10 @@ test('96 Durchspiel-Bot Seeds 1/7/42 Hoch-Touch und Quer', function () {
 
 test('97 Versionen: VERSION 0.13, ?v=0.13, README v10, bau-bericht-v13', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
   var readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v13/.test(readme), 'README Neu in v13');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v13.md')), 'bau-bericht-v13.md');
@@ -2270,11 +2270,11 @@ test('106 Bot-Durchspiel Seeds 1/7/42 Hoch+Quer ohne Soft-Lock/…', function ()
 
 test('107 Versionen: VERSION 0.13, ?v=0.13, README v10, bau-bericht-v13', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0);
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
   wahr(/Neu in v13/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')));
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v13.md')));
 });
@@ -2632,12 +2632,12 @@ test('117 Bot Seeds 1/7/42 Hoch+Quer, Darstellung ändert Logik nicht', function
 
 test('118 Versionen: VERSION 0.13, ?v=0.13, README v10, bau-bericht-v13', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0);
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
-  wahr(/partikel\.js\?v=0\.37/.test(html), 'partikel eingebunden');
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
+  wahr(/partikel\.js\?v=0\.38/.test(html), 'partikel eingebunden');
   wahr(/Neu in v13/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')));
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v13.md')));
 });
@@ -3038,9 +3038,9 @@ test('132 Touch-Größen v10 ≥44 / Kreis ≥36', function () {
 
 test('133 Versionen v10', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   wahr(/Neu in v13/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')));
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v13.md')));
 });
@@ -3204,20 +3204,20 @@ function versionMitte(log, W) {
   if (!log.meta) return null;
   for (var i = 0; i < log.meta.length; i++) {
     var m = log.meta[i];
-    if (m.text === 'v0.37' && m.align === 'center' && Math.abs(m.x - W / 2) <= 1 && !m.stroke) return m;
+    if (m.text === 'v0.38' && m.align === 'center' && Math.abs(m.x - W / 2) <= 1 && !m.stroke) return m;
   }
   return null;
 }
 
 test('149 Versionen v14: VERSION, Cache-Buster, README, Bau-Bericht', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var main = fs.readFileSync(path.join(ROOT, 'js', 'main.js'), 'utf8');
-  wahr(/VERSION\s*=\s*['"]0\.37['"]/.test(main), 'main.js VERSION 0.28');
+  wahr(/VERSION\s*=\s*['"]0\.38['"]/.test(main), 'main.js VERSION 0.28');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0, 'Cache-Buster');
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
   wahr(/Neu in v14/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')), 'README Neu in v14');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v14.md')), 'bau-bericht-v14.md');
   wahr(/Neu in v13/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')), 'README Neu in v13 bleibt');
@@ -3248,7 +3248,7 @@ test('150 Versionsanzeige mittig: Start/Spiel/Ende in drei Layouts', function ()
       else { t.S.zustand = 'start'; }
       D.Render.zeichne(R, t.S);
       if (z === 'start' && !lay.hoch) wahr(R.hudVersion && R.hudVersion.y > 20, 'v16: Version im Quer-Startbild nicht auf dem Titel');
-      else if (!(lay.hoch && lay.touch && z === 'spiel')) wahr(!!versionMitte(log, R.W), 'v0.37 mittig @ ' + z + ' hoch=' + lay.hoch + ' touch=' + !!lay.touch);
+      else if (!(lay.hoch && lay.touch && z === 'spiel')) wahr(!!versionMitte(log, R.W), 'v0.38 mittig @ ' + z + ' hoch=' + lay.hoch + ' touch=' + !!lay.touch);
       var hv = R.hudVersion;
       var schneidet = function (a, b) { return a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; };
       if (lay.hoch && lay.touch && z === 'spiel') {
@@ -3909,11 +3909,11 @@ test('181 Starship-Modell bei S21: Prop in propsFuer, Y-sortiert', function () {
 
 test('182 Versionstest v14', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   wahr(/Neu in v14/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')));
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v14.md')));
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  wahr(/motocross\.js\?v=0\.37/.test(html) && /s21\.js\?v=0\.37/.test(html), 'Module in index');
+  wahr(/motocross\.js\?v=0\.38/.test(html) && /s21\.js\?v=0\.38/.test(html), 'Module in index');
   wahr(!!D.Motocross && !!D.S21, 'Module geladen');
 });
 
@@ -3941,14 +3941,14 @@ test('183 Render-Smoke: Kamera S21 und Motocross, drei Layouts', function () {
 // ---------- v15: Elon, Maenner, Bierkasten ----------
 test('184 Version v15: VERSION, Cache-Buster, elon.js, README, Bau-Bericht', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var main = fs.readFileSync(path.join(ROOT, 'js', 'main.js'), 'utf8');
-  wahr(/VERSION\s*=\s*['"]0\.37['"]/.test(main), 'main.js VERSION 0.28');
+  wahr(/VERSION\s*=\s*['"]0\.38['"]/.test(main), 'main.js VERSION 0.28');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0, 'Cache-Buster');
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
-  wahr(/elon\.js\?v=0\.37/.test(html), 'elon.js in index');
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
+  wahr(/elon\.js\?v=0\.38/.test(html), 'elon.js in index');
   wahr(/Neu in v15/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')), 'README Neu in v15');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v15.md')), 'bau-bericht-v15.md');
   wahr(!!D.Elon, 'Elon geladen');
@@ -4228,12 +4228,12 @@ test('198 Frech: Zwei-Blasen-Limit, Pool nur bei Sprecher weiter, kurze Raphi-Sa
 // ---------- v16: Auswahl, MxEvent, Himmelsbach, Motiv ----------
 test('199 Versionen 0.20: VERSION, Cache-Buster, README v16-Abschnitt bleibt', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0, 'Cache-Buster');
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
-  wahr(/mxevent\.js\?v=0\.37/.test(html) && /motiv\.js\?v=0\.37/.test(html), 'neue Module');
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
+  wahr(/mxevent\.js\?v=0\.38/.test(html) && /motiv\.js\?v=0\.38/.test(html), 'neue Module');
   wahr(/Neu in v16/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')), 'README Neu in v16');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v16.md')), 'bau-bericht-v16.md');
   wahr(!!D.MxEvent && !!D.Motiv, 'Module geladen');
@@ -4536,9 +4536,9 @@ test('211 Umbenennungen v18: keine alten Namen in js/*.js, ids, Alias, Version',
   gleich(D.Charaktere.holen('schwickendorf').name, 'Schwickendorf');
   wahr(!!D.Hinweise.FIGUR.schwinki && !!D.Hinweise.FIGUR.tobi && !D.Hinweise.FIGUR.bundschuh && !D.Hinweise.FIGUR.buntschuh && !D.Hinweise.FIGUR.kevin, 'FIGUR-Keys');
   wahr(!!D.Frech.RAPHI && !D.Frech.RAFFI, 'Frech RAPHI');
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v17/.test(rd) && !/Raffi/.test(rd.split('## Neu in v16')[0]), 'README v17');
   wahr(/Neu in v18/.test(rd), 'README Neu in v18');
@@ -4822,9 +4822,9 @@ test('221 Karten im Spiel: Nachschub, Gas, Trinkspiel, Überblick, Heim', functi
 
 test('222 v20: Zeise heim, Schwinki ohne Bremse, Tobi Elon, Siebold-Spiele, Raphi-Gag', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v20/.test(rd) && /Neu in v19/.test(rd), 'README v20 und v19');
   wahr(/Legendäres Gründungsmitglied/.test(rd), 'README Zeise');
@@ -4869,7 +4869,8 @@ test('222 v20: Zeise heim, Schwinki ohne Bremse, Tobi Elon, Siebold-Spiele, Raph
   }
   wahr(!scooterGetroffen, 'Bundschuh und Tobi nicht im Scooter-sprechen');
   var kneipe = D.Minispiele.eintraegeFuerOrt('kneipe').filter(function (e) { return e.siebold; }).map(function (e) { return e.label; });
-  gleich(kneipe.join('|'), 'Mäxle — zwei Würfel|Dampfhammer — Gag-Alias, eigentlich dasselbe|Sinnlos saufen — Gag-Alias, eigentlich dasselbe');
+  // v0.38: Dampfhammer und Sinnlos sind keine Gag-Aliase mehr, sondern eigene Spiele.
+  gleich(kneipe.join('|'), 'Mäxle — zwei Würfel|Dampfhammer — Tisch-Trommel|Sinnlos saufen — Chaos-Medley');
   var mg = D.Minispiele.starte('maexle', D.RNG.erstelle(1));
   gleich(mg.titel, 'Mäxle'); gleich(mg.art, 'minispiel'); gleich(mg.id, 'maexle');
   wahr(!mg.gagAlias, 'Mäxle ist kein Alias mehr');
@@ -4879,12 +4880,12 @@ test('222 v20: Zeise heim, Schwinki ohne Bremse, Tobi Elon, Siebold-Spiele, Raph
 
 test('224 v21 Versionen', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var vs = html.match(/\?v=([0-9.]+)/g) || [];
   wahr(vs.length > 0, 'Cache-Buster');
-  vs.forEach(function (v) { gleich(v, '?v=0.37', v); });
-  wahr(/stadtvolk\.js\?v=0\.37/.test(html), 'stadtvolk.js im HTML');
+  vs.forEach(function (v) { gleich(v, '?v=0.38', v); });
+  wahr(/stadtvolk\.js\?v=0\.38/.test(html), 'stadtvolk.js im HTML');
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v21/.test(rd) && /Neu in v20/.test(rd) && /Neu in v19/.test(rd), 'README v21, v20, v19');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v21.md')), 'bau-bericht-v21.md');
@@ -5094,11 +5095,11 @@ test('223 v20 Zoom: Hoch+Touch naeher, Quer bleibt 0.5', function () {
 
 test('230 v22: Namensschild weg, Blasen 4,5 s, Zeise Legendär', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Hinweise.BLASE_MIN, 7);
   gleich(D.Hinweise.blaseDauer(''), 7);
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v22/.test(rd) && /Namensschild über Raphael entfernt/.test(rd), 'README v22');
   wahr(/Neu in v21/.test(rd), 'README v21 bleibt');
@@ -5132,14 +5133,14 @@ test('230 v22: Namensschild weg, Blasen 4,5 s, Zeise Legendär', function () {
 
 test('231 v23 Titel: Press11 - Stuttgart Edition', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Hinweise.TITEL, 'Press11 - Stuttgart Edition');
   wahr(D.Hinweise.HINWEIS_VOLL.indexOf('Press11 - Stuttgart Edition') === 0, 'Hinweis beginnt mit dem Titel');
   wahr(!/Saufi Saufi/.test(D.Hinweise.HINWEIS_VOLL), 'Hinweis ohne alten Titel');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   wahr(/<title>Press11 - Stuttgart Edition \(18\+\)<\/title>/.test(html), 'Seitentitel');
   wahr(/aria-label="Press11 - Stuttgart Edition"/.test(html), 'Canvas-Name');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/^# Press11 - Stuttgart Edition$/m.test(rd), 'README-Ueberschrift');
   wahr(/Neu in v23/.test(rd) && /Neu in v22/.test(rd), 'README v23 und v22');
@@ -5152,7 +5153,7 @@ test('231 v23 Titel: Press11 - Stuttgart Edition', function () {
 
 test('232 v24 PRESSELF-Vorschaubild', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   var bild = 'https://topsentopsen.github.io/press11-saufi-saufi/assets/og-presself.png';
   wahr(/property="og:title" content="Press11 - Stuttgart Edition"/.test(html), 'og:title');
@@ -5223,7 +5224,7 @@ function fakeFeedbackForm(name, text) {
 
 test('233 v25 Feedback-Seite: Formular, Entwurf, keine Schlüssel', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var spiel = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   wahr(!/feedback\//.test(spiel) && !/Press11 Feedback/.test(spiel), 'Spielseite ohne Feedback-Link');
   ['js/main.js', 'js/render.js', 'js/hinweise.js'].forEach(function (f) {
@@ -5245,9 +5246,9 @@ test('233 v25 Feedback-Seite: Formular, Entwurf, keine Schlüssel', function () 
   wahr(/<textarea id="text" name="text" required/.test(html), 'Feedback Pflicht');
   wahr(/<button type="submit">/.test(html), 'Submit');
   wahr(/id="bestaetigung"/.test(html) && /data-meldung/.test(html) && /data-issue-link/.test(html), 'Bestaetigung');
-  wahr(/src="feedback\.js\?v=0\.37"/.test(html), 'Skript eingebunden');
+  wahr(/src="feedback\.js\?v=0\.38"/.test(html), 'Skript eingebunden');
   wahr(/Press11Feedback\.bind\(/.test(html), 'Submit haengt an bind');
-  wahr(/Press11 0\.37/.test(html), 'Versionszeile');
+  wahr(/Press11 0\.38/.test(html), 'Versionszeile');
   wahr(!/<canvas/.test(html), 'keine Spielflaeche');
   wahr(!/Schwäch|Nubi|neu dabei/.test(html), 'Feedback-Seite ohne Schwächen-Feld und ohne Nubi');
   wahr(!/location\.(href|assign|replace)/.test(js), 'Seite bleibt stehen');
@@ -5497,24 +5498,21 @@ test('236 Feedback: leeres ziel.json faellt auf raw und Worker zurueck', functio
 
 test('237 v27 Gag-Alias, Shot-Train, Prost-Ort, Krug-Halten', function () {
   var D = lade(), M = D.Minispiele, H = D.Hinweise, Ton = D.Ton, K = M.KRUG;
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v27/.test(rd) && /Neu in v26/.test(rd), 'README v27 und v26');
   wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v27.md')), 'bau-bericht-v27.md');
   wahr(/Gag-Alias/.test(fs.readFileSync(path.join(ROOT, 'docs', 'bau-bericht-v27.md'), 'utf8')), 'Bericht nennt den Gag');
 
+  // v0.38: Die Aliase sind durch echte Spiele ersetzt (Tisch-Trommel, Chaos-Medley). Kein stiller Fake, keine Alias-Beichte mehr nötig.
   ['dampfhammer', 'sinnlos'].forEach(function (id) {
     var idee = M.IDEEN.filter(function (e) { return e.id === id; })[0];
-    wahr(idee && idee.gag && M.GAG[id], id + ' ist markierter Alias');
+    wahr(idee && !idee.gag && !M.GAG[id], id + ' ist kein Alias mehr');
     var mg = M.starte(id, D.RNG.erstelle(3), 'kneipe');
-    wahr(mg.gagAlias && mg.id === M.GAG[id], id + ' spielt den Kern ' + mg.id);
-    wahr(/Gag-Alias/.test(mg.titel), 'Titel beichtet: ' + mg.titel);
-    wahr(/eigentlich dasselbe/.test(mg.untertitel) && mg.untertitel.indexOf(M.KERN_NAME[mg.kern]) >= 0, mg.untertitel);
-    wahr(/eigentlich dasselbe/.test(mg.hinweis), 'Hinweis beichtet');
-    var b = M.belohnung(Object.assign({}, mg, { erfolg: true }));
-    wahr(/Gag-Alias/.test(b.text) && /eigentlich dasselbe/.test(b.text), 'Belohnung beichtet');
+    wahr(!mg.gagAlias && mg.id === id && mg.modul === 'trinkspiele', id + ' spielt sich selbst');
+    wahr(!/Gag-Alias/.test(mg.titel), 'Titel ohne Alias: ' + mg.titel);
   });
   var still = M.eintraegeFuerOrt('kneipe').filter(function (e) { return e.gag && !/Gag-Alias|eigentlich dasselbe/.test(e.label); });
   gleich(still.length, 0, 'kein stiller Fake-Name im Menü');
@@ -5661,11 +5659,11 @@ test('237 v27 Gag-Alias, Shot-Train, Prost-Ort, Krug-Halten', function () {
 
 test('238 v28 Autos weg, Stadt dichter, Hochformat näher, Zoom', function () {
   var D = lade(), T = D.Karte.T;
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Render.WELT_FLAECHE_HOCH, 1);
   gleich(D.Render.HUD_SK_HOCH_TOUCH, 0.96);
   var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.37', v); });
+  (html.match(/\?v=([0-9.]+)/g) || []).forEach(function (v) { gleich(v, '?v=0.38', v); });
   var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   wahr(/Neu in v28/.test(rd) && /Neu in v27/.test(rd), 'README v28 und v27');
   wahr(/WELT_FLAECHE_HOCH` 1\.0/.test(rd) && /0\.96/.test(rd), 'README nennt die Knöpfe');
@@ -5755,7 +5753,7 @@ test('238 v28 Autos weg, Stadt dichter, Hochformat näher, Zoom', function () {
 
 test('239 v29 Hochformat: Overlay, Trinken 80, Sheet, Feierabend', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Render.UI_RESERVE_HOCH_TOUCH, 0);
   gleich(D.Render.UI_RESERVE_HOCH, 80);
   var R = D.Render.erstelle(mockCanvas(), mockCanvas().ownerDocument);
@@ -5828,7 +5826,7 @@ test('240 Handy-Wecken: Doppeltipp auf die Figur, einzelner Tipp nicht, Q bleibt
 
 test('241 v30 Hochformat: btnBand, Crew, Wasser, zwei Knöpfe', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Render.btnBandCss(5, 2), 236, 'fünf Knöpfe, Abstand 2');
   gleich(D.Render.btnBandCss(2, 6), 102, 'zwei Knöpfe, Abstand 6');
   gleich(D.Spiel.wasserAnzeige({ label: 'Trinken', an: true, flaschen: 3 }), '💧 Wasser ×3');
@@ -6119,7 +6117,7 @@ test('248 Mäxle: Rang, Ansage, Lüge, Anzweifeln, Trinkstrafe', function () {
 
 test('249 Handy: Daumenbogen, volle Bannerbreite, Desktop bleibt', function () {
   var D = lade(), E = D.Main.mobilErkannt, B = D.Main.daumenBogen();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   wahr(/Neu in v32/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')) && /Neu in v30/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')), 'README v32 und v30');
   wahr(/Mäxle/.test(fs.readFileSync(path.join(ROOT, 'docs', 'bau-bericht-v32.md'), 'utf8')), 'Bau-Bericht v32');
   wahr(E({ touch: true, w: 1400, h: 900 }).mobil, 'Touch');
@@ -6163,7 +6161,7 @@ function schneidetBox(a, b) {
 
 test('250 v33: kein E-Hinweis, Aktionsknopf bleibt', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Spiel.aktionAnzeige('E', true), '✋');
   gleich(D.Spiel.aktionAnzeige('E', false), 'E');
   var t = neuesSpielTest(D);
@@ -6304,7 +6302,7 @@ test('254 v33: Aktionspfeile und Park-Gruppe', function () {
 
 test('255 v34: Rauch über der Parkgruppe steigt, verblasst, bleibt billig', function () {
   var D = lade();
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   gleich(D.Partikel.RAUCH_N, 4);
   wahr(D.Partikel.RAUCH_N <= 6, 'wenige Puffs');
   wahr(D.Partikel.RAUCH_ALPHA < 0.55, 'halb durchsichtig');
@@ -6563,7 +6561,7 @@ test('261 v35: Boombox und Noten sind weg, Jukebox bleibt', function () {
 
 test('262 v36: Parkgruppe gibt den Joint, wenn E sie trifft', function () {
   var D = lade(), K = 16;
-  gleich(D.Spiel.VERSION, '0.37');
+  gleich(D.Spiel.VERSION, '0.38');
   wahr(/Neu in v36/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')) && /Neu in v35/.test(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')), 'README v36 und v35');
   wahr(/Samirs Kachel/.test(fs.readFileSync(path.join(ROOT, 'docs', 'bau-bericht-v36.md'), 'utf8')), 'Bau-Bericht v36');
   var stadt = D.Karte.erstelleWelt(D.RNG.erstelle(1)).stadt;
@@ -7087,6 +7085,397 @@ test('272 v37: Randstreifen, Mauer, Figur bleibt am Rand mittig', function () {
   var ecke = D.Spieler.erstelle(west, sued);
   for (i = 0; i < 45; i++) D.Spieler.bewegung(ecke, { x: -1, y: 1 }, 0, 1 / 30, i / 30, 1, st);
   wahr(ecke.x > (Rnd - 1) * K && ecke.y < (sued + 1) * K, 'Südwest bleibt diesseits der Mauer');
+});
+
+// ---------- v0.38: Review-Umsetzung (13 Punkte) ----------
+test('273 v38 Version, README, Bau-Bericht', function () {
+  var D = lade();
+  gleich(D.Spiel.VERSION, '0.38');
+  var html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  wahr(/js\/trinkspiele\.js\?v=0\.38/.test(html), 'trinkspiele.js eingebunden');
+  wahr(html.indexOf('js/minispiele.js') < html.indexOf('js/trinkspiele.js') && html.indexOf('js/trinkspiele.js') < html.indexOf('js/main.js'), 'Reihenfolge');
+  var rd = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  wahr(/Neu in v38/.test(rd), 'README v38');
+  wahr(fs.existsSync(path.join(ROOT, 'docs', 'bau-bericht-v38.md')), 'bau-bericht-v38.md');
+});
+
+test('274 v38 Rundentitel und Ausruf-Texte (Stuttgart), Ausruf zeigt sie an', function () {
+  var D = lade(), R = D.Runden;
+  gleich(R.PLAN.map(function (p) { return p.titel; }).join('|'), 'Weckle-Runde|Besen-Viertele|Bierdeckel-Gericht|Tischrede|Theo-Runde|Kehraus');
+  R.PLAN.forEach(function (p) { wahr(p.ausruf && p.ausruf.length > 20, 'Ausruf für ' + p.titel); });
+  gleich(R.PLAN[2].regel, 'duell'); gleich(R.PLAN[5].regel, 'finale');
+  var t = neuesSpielTest(D);
+  t.Sp.setze(t.S, { minute: 10 * 60 }); schritt(t.S, t.Sp, t.X, 0.1);
+  wahr(t.S.hinweise.liste.some(function (h) { return /Weckle-Runde/.test(h.text); }), 'Titel beim Ausruf');
+  wahr(t.S.hinweise.liste.some(function (h) { return /Löffel ans Glas/.test(h.text); }), 'Ausruf-Text');
+  t.Sp.geheZuStation(t.S, 'hotel', 'stammtisch', t.X); t.Sp.aktion(t.S, t.X);
+  wahr(t.S.overlay.kopf.some(function (k) { return /Weckle-Runde/.test(k); }), 'Titel im Stammtisch-Menü');
+});
+
+test('275 v38 Finale: Gläser nach Team, kein Tauschen, Taufe erst im Kehraus', function () {
+  var D = lade(), R = D.Runden;
+  gleich(JSON.stringify(R.finaleGlaeser(5)), JSON.stringify({ kurz: 3, pils: 0, name: 'Ehrenrunde' }));
+  gleich(R.finaleGlaeser(3).kurz + R.finaleGlaeser(3).pils, 4); gleich(R.finaleGlaeser(3).pils, 1);
+  gleich(R.finaleGlaeser(1).kurz, 4); gleich(R.finaleGlaeser(0).kurz, 4);
+  [[5, 3, 0], [3, 4, 1], [1, 4, 0]].forEach(function (f) {
+    var rs = R.erstelle(); rs.team = f[0];
+    rs.runden.forEach(function (r, i) { if (i < 5) r.status = 'erledigt'; });
+    var ev = R.tick(rs, 25 * 60 + 30);
+    var r6 = rs.runden[5];
+    gleich(r6.status, 'aktiv'); gleich(r6.rest, f[1], 'Team ' + f[0]); gleich(r6.pils, f[2]);
+    wahr(ev.some(function (e) { return e.typ === 'ausruf' && e.finale; }), 'Ausruf meldet Finale');
+    var tz = R.tausche(rs, r6, D.Cheats.erstelle(), D.RNG.erstelle(1), 25 * 60 + 31, false);
+    wahr(!tz.erlaubt && tz.finale && tz.text === R.FINALE_KEIN_TAUSCH, 'kein Tauschen im Kehraus');
+  });
+  // Im Spiel: Aufnahme bleibt vorgemerkt, bis das Finale getrunken ist
+  var t = neuesSpielTest(D), S = t.S;
+  S.runden.runden.forEach(function (r, i) { if (i < 5) r.status = 'erledigt'; });
+  S.aufnahmeWartet.push('tobias'); S.runden.aufgenommen.tobias = true;
+  t.Sp.setze(S, { minute: 25 * 60 + 31 }); schritt(S, t.Sp, t.X, 0.1);
+  t.Sp.geheZuStation(S, 'disko', 'stammtisch', t.X); schritt(S, t.Sp, t.X, 0.2);
+  gleich(S.aufnahmeWartet.length, 1, 'in der Disko vor dem Finale noch keine Aufnahme');
+  t.Sp.aktion(S, t.X);
+  var tauschZeile = S.overlay.eintraege.filter(function (e) { return e.id === 'runde_frei'; })[0];
+  wahr(tauschZeile.aktiv === false && /ned beschissen/.test(tauschZeile.label), 'Tauschen ausgegraut');
+  var p0 = S.punkte.punkte;
+  t.Sp.waehle(S, S.overlay.eintraege[0], t.X);
+  gleich(S.runden.runden[5].status, 'erledigt');
+  gleich(S.aufnahmeWartet.length, 0, 'Taufe hat die Vormerkung eingelöst');
+  wahr(S.taufe, 'Taufe gelaufen');
+  wahr(S.hinweise.liste.some(function (h) { return /Kirschwasser als Weihwasser/.test(h.text); }), 'Taufe-Text');
+  wahr(S.hinweise.liste.some(function (h) { return /WILLKOMMEN BEI PRESS11, TOBIAS/.test(h.text); }), 'Tobias getauft');
+  wahr(S.hinweise.liste.some(function (h) { return /Probst bleibt Anwärter/.test(h.text); }), 'Probst-Pointe');
+  wahr(S.punkte.punkte >= p0 + 200, 'Aufnahme-Punkte');
+});
+
+test('276 v38 Deckel: Fehldruck kostet, Cooldown, Schwelle steigt', function () {
+  var D = lade(), M = D.Minispiele;
+  var mg = M.starte('deckel', D.RNG.erstelle(1), 'kneipe');
+  mg.score = 2; mg.ph = -Math.PI / 2;           // Balken ganz unten
+  M.update(mg, 0, true);
+  gleich(mg.score, 1, 'Fehldruck kostet einen Deckel'); gleich(mg.fehler, 1); nah(mg.cool, M.DECKEL.cool, 1e-9);
+  mg.ph = Math.PI / 2;                           // Balken voll, aber Cooldown
+  M.update(mg, 0, true);
+  gleich(mg.score, 1, 'im Cooldown zählt nichts');
+  mg.cool = 0; mg.ph = Math.PI / 2;
+  M.update(mg, 0, true);
+  gleich(mg.score, 2); nah(mg.schwelle, 0.78 + 0.03, 1e-9, 'Schwelle bei Score 1');
+  wahr(/Zwei/.test(mg.feedback), mg.feedback);
+  // Dauerdrücken gewinnt nicht mehr
+  var spam = M.starte('deckel', D.RNG.erstelle(2), 'kneipe');
+  for (var i = 0; i < 600 && !spam.fertig; i++) M.update(spam, 1 / 30, true);
+  wahr(!spam.erfolg, 'Dauerdrücken verliert');
+  // Gezielt drücken gewinnt
+  var gut = M.starte('deckel', D.RNG.erstelle(3), 'kneipe');
+  for (i = 0; i < 2000 && !gut.fertig; i++) { M.update(gut, 1 / 60, false); var p = 0.5 + 0.5 * Math.sin(gut.ph); if (p > 0.985) M.update(gut, 0, true); }
+  wahr(gut.erfolg, 'mit Timing gewonnen, Score ' + gut.score);
+});
+
+test('277 v38 Prost: Fehlstart kostet einen Punkt und verzögert den Ruf', function () {
+  var D = lade(), M = D.Minispiele;
+  var mg = M.starte('prost', D.RNG.erstelle(5), 'kneipe');
+  mg.score = 2; mg.next = 1;
+  M.update(mg, 0.1, true);
+  gleich(mg.score, 1, 'Fehlstart zieht ab'); gleich(mg.fehler, 1);
+  nah(mg.next, 1 - 0.1 + M.PROST_FEHLSTART_NACH, 1e-9, 'Ruf kommt später');
+  wahr(/Fehlstart/.test(mg.feedback));
+  var null0 = M.starte('prost', D.RNG.erstelle(6), 'kneipe'); null0.next = 2;
+  M.update(null0, 0.1, true); gleich(null0.score, 0, 'nicht unter null');
+});
+
+test('278 v38 Minispiele geben Team nur einmal pro Ort', function () {
+  var D = lade(), t = neuesSpielTest(D), S = t.S;
+  erledigt(S); t.Sp.setze(S, { minute: 16 * 60 }); t.Sp.geheZuStation(S, 'kneipe', 'tresen', t.X);
+  S.runden.team = 2;
+  function gewinne() {
+    S.overlay = D.Minispiele.starte('deckel', S.rng, 'kneipe'); S.overlay.score = 5; S.overlay.fertig = true; S.overlay.erfolg = true;
+    t.Sp.update(S, 0.01, t.X); t.X.E.ende();
+  }
+  gewinne(); gleich(S.runden.team, 3, 'erster Sieg am Ort: Team +1');
+  gewinne(); gleich(S.runden.team, 3, 'zweiter Sieg am selben Ort: kein Team');
+  wahr(S.hinweise.liste.some(function (h) { return /nur einmal/.test(h.text); }), 'Hinweis');
+  t.Sp.geheZuStation(S, 'disko', 'bar', t.X);
+  S.overlay = D.Minispiele.starte('shottrain', S.rng, 'disko'); S.overlay.score = 2; S.overlay.fertig = true; S.overlay.erfolg = true;
+  t.Sp.update(S, 0.01, t.X);
+  gleich(S.runden.team, 4, 'neuer Ort: wieder einmal Team');
+});
+
+test('279 v38 Fehlversuch im Minispiel: anwesender NPC pöbelt (nie Tobi, nie die Spielfigur)', function () {
+  var D = lade(), F = D.Frech;
+  wahr(Object.keys(F.MINISPIEL).length >= 8, 'situative Zeilen je Spiel');
+  gleich(F.minispielZeile('prost', 'Schwinki', 0), 'Schwinki, du Lauch, des war a Fehlstart!');
+  var npcs = [{ id: 'tobi', aktiv: true, karteId: 'kneipe', char: { name: 'Tobi' } }, { id: 'stoeckle', aktiv: true, karteId: 'kneipe', char: { name: 'Stöckle' } }];
+  var f = F.fehlversuch(npcs, 'kneipe', 'krug', 'Ritzi', 0);
+  gleich(f.npc.id, 'stoeckle'); wahr(/Ritzi/.test(f.text) && /Maßkrug|Oma/.test(f.text), f.text);
+  gleich(F.fehlversuch([npcs[0]], 'kneipe', 'krug', 'Ritzi', 0), null, 'Tobi pöbelt nicht');
+  var t = neuesSpielTest(D), S = t.S;
+  erledigt(S); t.Sp.setze(S, { minute: 16 * 60 }); t.Sp.geheZuStation(S, 'kneipe', 'tresen', t.X);
+  S.npcs.forEach(function (n) { n.aktiv = true; n.liegt = false; n.karteId = 'kneipe'; n.blase = null; });
+  S.overlay = D.Minispiele.starte('prost', S.rng, 'kneipe'); S.overlay.next = 3;
+  t.Sp.waehle(S, { id: 'mg_aktion' }, t.X);
+  gleich(S.overlay.fehler, 1);
+  var wer = S.npcs.filter(function (n) { return n.blase; });
+  gleich(wer.length, 1, 'genau ein NPC pöbelt');
+  wahr(wer[0].id !== 'tobi' && /Fehlstart|lesen/.test(wer[0].blase.text), wer[0].blase.text);
+  wahr(/Fehlstart|lesen/.test(S.overlay.untertitel), 'Pöbelei auch im Overlay');
+  S.npcs.forEach(function (n) { n.blase = null; });
+  t.Sp.waehle(S, { id: 'mg_aktion' }, t.X);
+  gleich(S.npcs.filter(function (n) { return n.blase; }).length, 0, 'Abklingzeit 2,5 s');
+});
+
+test('280 v38 Runde 3: Bierdeckel-Gericht (Duell) verschiebt ein Glas', function () {
+  var D = lade(), R = D.Runden;
+  var rs = R.erstelle(), r3 = rs.runden[2]; r3.status = 'aktiv';
+  wahr(R.duellMoeglich(r3));
+  var sieg = R.duell(rs, r3, true, r3.zeit + 1);
+  gleich(sieg.rest, 1); gleich(r3.rest, 1); wahr(!R.duellMoeglich(r3), 'nur einmal');
+  gleich(R.duell(rs, r3, true, r3.zeit + 2), null);
+  var rs2 = R.erstelle(), r3b = rs2.runden[2]; r3b.status = 'aktiv';
+  gleich(R.duell(rs2, r3b, false, r3b.zeit + 1).rest, 3, 'verloren: ein Glas mehr');
+  wahr(!R.duellMoeglich(rs2.runden[0]), 'nur in Runde 3');
+  // Im Spiel über den Stammtisch
+  var t = neuesSpielTest(D), S = t.S;
+  S.runden.runden.forEach(function (r, i) { if (i < 2) r.status = 'erledigt'; });
+  t.Sp.setze(S, { minute: 15 * 60 + 31 }); schritt(S, t.Sp, t.X, 0.1);
+  t.Sp.geheZuStation(S, 'kneipe', 'stammtisch', t.X); t.Sp.aktion(S, t.X);
+  var d = S.overlay.eintraege.filter(function (e) { return e.id === 'runde_duell'; })[0];
+  wahr(!!d, 'Duell im Menü');
+  t.Sp.waehle(S, d, t.X);
+  gleich(S.overlay.id, 'deckel'); gleich(S.overlay.anRunde, 'duell'); gleich(S.overlay.ziel, 3);
+  S.overlay.score = 3; S.overlay.fertig = true; S.overlay.erfolg = true;
+  t.Sp.update(S, 0.01, t.X);
+  gleich(S.runden.runden[2].rest, 1, 'gewonnen: ein Pils weniger');
+  gleich(S.overlay && S.overlay.titel, 'RUNDE! Alle mittrinken!', 'Stammtisch wieder offen');
+  wahr(!S.overlay.eintraege.some(function (e) { return e.id === 'runde_duell'; }), 'kein zweites Duell');
+});
+
+test('281 v38 Fünf Stuttgart-Pannen, hose_galerie ohne -0', function () {
+  var E = lade().Ereignisse;
+  var st = E.PANNEN.filter(function (p) { return p.stuttgart; });
+  gleich(st.length, 5);
+  gleich(st.map(function (p) { return p.stufe; }).join(','), '0,1,2,2,3');
+  wahr(st.every(function (p) { return /E:/.test(p.text) && p.loesung === 'aktion'; }));
+  wahr(/Kehrwoche/.test(st[0].text) && /Stäffele/.test(st[1].text) && /Nachtbus/.test(st[2].text) && /S21/.test(st[3].text) && /Fernsehturm/.test(st[4].text));
+  var hg = E.PANNEN.filter(function (p) { return p.id === 'hose_galerie'; })[0];
+  wahr(Object.is(hg.effekt.team, 0), 'team 0 statt -0');
+  var ids = {}; E.PANNEN.forEach(function (p) { wahr(!ids[p.id], 'doppelte id ' + p.id); ids[p.id] = true; });
+});
+
+test('282 v38 Dampfhammer: Tisch-Trommel, Takt wird schneller, Fehler beendet die Serie', function () {
+  var D = lade(), M = D.Minispiele, H = D.Trinkspiele.HAMMER;
+  var mg = M.starte('dampfhammer', D.RNG.erstelle(1), 'kneipe');
+  gleich(mg.modul, 'trinkspiele'); wahr(!mg.gagAlias);
+  var takte = [];
+  for (var i = 0; i < 3000 && !mg.fertig && mg.score < 12; i++) {
+    M.update(mg, 1 / 120, false);
+    if (Math.abs(mg.phaseT - mg.takt) < 1 / 200 + 1e-9 || (mg.phaseT >= mg.takt && mg.phaseT < mg.takt + 1 / 120)) { takte.push(mg.takt); M.update(mg, 0, true); }
+  }
+  wahr(mg.score >= 12, 'perfekter Bot schafft Serie 12, hat ' + mg.score);
+  wahr(takte[takte.length - 1] < takte[0] * 0.5, 'Takt schneller');
+  wahr(mg.takt >= H.min - 1e-9, 'Mindesttakt');
+  M.update(mg, 0, true); M.update(mg, 0, true);
+  wahr(mg.fertig, 'Druck neben den Schlag beendet');
+  var b = M.belohnung(mg); gleich(b.punkte, 100); gleich(b.team, 1);
+  var raus = M.starte('dampfhammer', D.RNG.erstelle(2), 'kneipe');
+  M.update(raus, 0.1, true);
+  wahr(raus.fertig && !raus.erfolg && raus.fehler === 1, 'zu früh raus');
+  wahr(M.belohnung(raus).pegel >= 0.08, 'wer zuerst raus ist, trinkt');
+  var still = M.starte('dampfhammer', D.RNG.erstelle(3), 'kneipe');
+  for (i = 0; i < 100 && !still.fertig; i++) M.update(still, 0.05, false);
+  wahr(still.fertig && still.fehler === 1, 'verpasster Schlag beendet');
+});
+
+test('283 v38 Sinnlos saufen: Chaos-Medley aus drei Mikro-Spielen', function () {
+  var D = lade(), M = D.Minispiele, TS = D.Trinkspiele;
+  var mg = M.starte('sinnlos', D.RNG.erstelle(9), 'kneipe');
+  gleich(mg.kette.length, 3); wahr(mg.kette.every(function (k) { return TS.SINNLOS.pool.indexOf(k) >= 0; }));
+  gleich(mg.phase, 'karte');
+  // Bot, der jede Regel kennt
+  var gesehen = {};
+  for (var i = 0; i < 3000 && !mg.fertig; i++) {
+    var sub = mg.sub, druck = false;
+    if (sub) {
+      gesehen[sub.id] = true;
+      if (sub.id === 'deckel') druck = (0.5 + 0.5 * Math.sin(sub.ph || 0)) > 0.97;
+      else if (sub.id === 'prost') druck = sub.phase === 'jetzt' && !sub.falle;
+      else if (sub.id === 'krug') druck = sub.phase !== 'halten' && i % 2 === 0;
+    }
+    var halten = !!(sub && sub.id === 'krug' && sub.phase === 'halten' && sub.kraft < 1.02);
+    M.update(mg, 1 / 60, druck, { halten: halten });
+  }
+  wahr(mg.fertig, 'Medley endet');
+  wahr(mg.score >= 2 && mg.erfolg, 'Bot gewinnt 2 von 3, Score ' + mg.score + ' Kette ' + mg.kette.join(','));
+  // Die Nicht-drücken-Regel
+  var n = M.starte('sinnlos', D.RNG.erstelle(1), 'kneipe');
+  n.kette = ['nicht', 'nicht', 'nicht']; n.kt = 0; M.update(n, 0.01, false);
+  gleich(n.sub.id, 'nicht'); M.update(n, 0.01, true);
+  gleich(n.score, 0); gleich(n.fehler, 1, 'gedrückt bei NICHT DRÜCKEN');
+  wahr(M.belohnung(Object.assign({}, n, { erfolg: false })).pegel > M.belohnung(Object.assign({}, n, { erfolg: true })).pegel, 'Verlierer trinkt mehr');
+});
+
+test('284 v38 Runde 6: Roulette-Kurzer, ein Glas ist Feinstaub-Wasser', function () {
+  var D = lade(), R = D.Runden;
+  var wasser = 0, kurz = 0;
+  for (var seed = 1; seed <= 30; seed++) {
+    var rs = R.erstelle(); rs.team = 5;
+    rs.runden.forEach(function (r, i) { if (i < 5) r.status = 'erledigt'; });
+    R.tick(rs, 25 * 60 + 30);
+    var r6 = rs.runden[5]; gleich(r6.rest, 3);
+    wahr(R.rouletteMoeglich(r6));
+    var res = R.roulette(rs, r6, 'mitte', D.RNG.erstelle(seed), 25 * 60 + 31);
+    gleich(r6.rest, 2); wahr(!R.rouletteMoeglich(r6), 'nur einmal');
+    if (res.wasser) { wasser++; gleich(res.getrunken, null); } else { kurz++; gleich(res.getrunken, 'kurzer'); }
+    wahr(R.ROULETTE_SLOTS.indexOf(res.wasserSlot) >= 0);
+  }
+  wahr(wasser > 0 && kurz > wasser, 'etwa ein Drittel Wasser: ' + wasser + '/' + (wasser + kurz));
+  wahr(!R.rouletteMoeglich(R.erstelle().runden[4]), 'nur im Finale');
+  // Im Spiel: Menü und Pegel
+  var D2 = lade(), t = neuesSpielTest(D2), S = t.S;
+  S.runden.runden.forEach(function (r, i) { if (i < 5) r.status = 'erledigt'; });
+  t.Sp.setze(S, { minute: 25 * 60 + 31 }); schritt(S, t.Sp, t.X, 0.1);
+  t.Sp.geheZuStation(S, 'disko', 'stammtisch', t.X); t.Sp.aktion(S, t.X);
+  var ro = S.overlay.eintraege.filter(function (e) { return e.id === 'runde_roulette_menue'; })[0];
+  wahr(!!ro, 'Roulette im Kehraus-Menü');
+  t.Sp.waehle(S, ro, t.X);
+  gleich(S.overlay.titel, 'Roulette-Kurzer'); gleich(S.overlay.eintraege.length, 4);
+  var rest0 = S.runden.runden[5].rest;
+  t.Sp.waehle(S, S.overlay.eintraege[0], t.X);
+  gleich(S.runden.runden[5].rest, rest0 - 1);
+  wahr(S.hinweise.liste.some(function (h) { return /Feinstaub-Wasser|Kurzer!/.test(h.text); }), 'Ergebnis gemeldet');
+});
+
+test('285 v38 Pannen in der Mittrunden-Frist: passend, häufiger, glas_verwechselt spart ein Glas', function () {
+  var D = lade(), E = D.Ereignisse, R = D.Runden;
+  var rs = R.erstelle(), r3 = rs.runden[2]; r3.status = 'aktiv';
+  var treffer = 0, n = 0;
+  for (var seed = 1; seed <= 40; seed++) {
+    var p = E.erstellePannen();
+    var a = E.wuerflePanne(p, D.RNG.erstelle(seed), 0.2, { frist: true, runde: r3 });
+    if (!a) continue; n++;
+    if (E.FRIST_BEVORZUGT.pils.indexOf(a.id) >= 0) treffer++;
+    wahr(a.frist, 'als Frist-Panne markiert');
+    wahr(p.coolBis <= 42.5 + 1e-9, 'Cooldown halbiert: ' + p.coolBis);
+  }
+  wahr(treffer >= n / 2, 'Pils-Runde bevorzugt glas_verwechselt/bierdeckel_haar: ' + treffer + '/' + n);
+  var ohne = E.erstellePannen(); E.wuerflePanne(ohne, D.RNG.erstelle(3), 0.2);
+  wahr(ohne.coolBis >= 45, 'ohne Frist normaler Cooldown');
+  gleich(E.fristPool({ runde: { status: 'warnung', ort: 'restaurant' } })[0].id, 'doener_teilen');
+  // Im Spiel: glas_verwechselt während der Runde
+  var t = neuesSpielTest(D), S = t.S;
+  S.runden.runden.forEach(function (r, i) { if (i < 2) r.status = 'erledigt'; });
+  t.Sp.setze(S, { minute: 15 * 60 + 31 }); schritt(S, t.Sp, t.X, 0.1);
+  t.Sp.geheZuStation(S, 'kneipe', 'tresen', t.X);
+  var def = E.PANNEN.filter(function (q) { return q.id === 'glas_verwechselt'; })[0];
+  S.pannen.aktiv = { id: def.id, def: def, rest: 12, frist: true };
+  var rest0 = S.runden.runden[2].rest;
+  t.Sp.waehle(S, { id: 'panne_ok' }, t.X);
+  gleich(S.runden.runden[2].rest, rest0 - 1, 'ein Glas ohne Risiko weniger');
+  wahr(S.hinweise.liste.some(function (h) { return /Glas verwechselt/.test(h.text); }));
+  t.S.pannen.aktiv = { id: def.id, def: def, rest: 12 };
+  t.Sp.waehle(S, { id: 'panne_ok' }, t.X);
+  gleich(S.runden.runden[2].status, 'erledigt', 'letztes Glas: Runde durch');
+});
+
+test('286 v38 Kings, Flunky, Rhythmus und Truth sind echte Minispiele', function () {
+  var D = lade(), M = D.Minispiele, TS = D.Trinkspiele;
+  ['kings', 'flunky', 'rhytmus', 'truth'].forEach(function (id) {
+    var idee = M.IDEEN.filter(function (e) { return e.id === id; })[0];
+    idee.ort.forEach(function (o) { wahr(M.eintraegeFuerOrt(o).some(function (e) { return e.id === id; }), id + ' im Menü ' + o); });
+    var mg = M.starte(id, D.RNG.erstelle(1), idee.ort[0]);
+    wahr(mg && mg.art === 'minispiel' && mg.modul === 'trinkspiele', id + ' startet');
+  });
+  // Kings: Bot löst jede Karte richtig -> König
+  var k = M.starte('kings', D.RNG.erstelle(4), 'kneipe');
+  for (var i = 0; i < 4000 && !k.fertig; i++) {
+    var c = k.karte && k.karte.def, druck = false;
+    if (c && c.art === 'reaktion') druck = k.karte.t >= k.karte.jetztAb;
+    else if (c && c.art === 'takt') druck = i % 3 === 0;
+    else if (c && c.art === 'wahl') { M.wahl(k, c.a.ok ? 'tw_a' : 'tw_b'); continue; }
+    M.update(k, 1 / 60, druck);
+  }
+  wahr(k.fertig && k.erfolg && k.score === 4, 'König: ' + k.score);
+  gleich(M.belohnung(k).freiGlas, 1);
+  // Freiglas wirkt bei der nächsten Runde
+  var rs = D.Runden.erstelle(); rs.freiGlas = 1;
+  var ev = D.Runden.tick(rs, 10 * 60);
+  gleich(rs.runden[0].rest, 1); gleich(rs.freiGlas, 0); wahr(ev.some(function (e) { return e.freiGlas; }));
+  // Kings verlieren: bei jeder Karte falsch reagieren
+  var k2 = M.starte('kings', D.RNG.erstelle(5), 'kneipe');
+  for (i = 0; i < 4000 && !k2.fertig; i++) {
+    var c2 = k2.karte && k2.karte.def;
+    if (c2 && c2.art === 'wahl') { M.update(k2, 0.1, false); continue; }       // zu lange überlegen
+    M.update(k2, 1 / 60, c2 && (c2.art === 'still' || (c2.art === 'reaktion' && k2.karte.t < k2.karte.jetztAb)));
+  }
+  wahr(k2.fertig && !k2.erfolg && k2.fehler >= 2, 'Kings verloren, Fehler ' + k2.fehler);
+  gleich(M.belohnung(k2).freiGlas, undefined);
+  // Flunky: Bot wirft am Balkenhoch und spammt im Sprint
+  var f = M.starte('flunky', D.RNG.erstelle(2), 'disko');
+  for (i = 0; i < 4000 && !f.fertig; i++) {
+    var d = false;
+    if (f.phase === 'wurf') d = (0.5 + 0.5 * Math.sin(f.ph)) > 0.9;
+    else if (f.phase === 'sprint') d = i % 2 === 0;
+    M.update(f, 1 / 60, d);
+  }
+  wahr(f.fertig && f.erfolg && f.score === 2, 'Flunky gewonnen');
+  var f2 = M.starte('flunky', D.RNG.erstelle(2), 'disko');
+  for (i = 0; i < 4000 && !f2.fertig; i++) { var dd = f2.phase === 'wurf' && (0.5 + 0.5 * Math.sin(f2.ph)) < 0.3; M.update(f2, 1 / 60, dd); }
+  wahr(f2.fertig && !f2.erfolg && f2.gegner === 2, 'Flunky verloren, Gegner 2');
+
+  // Rhythmus: Geduld gewinnt, Ungeduld schäumt über
+  var r = M.starte('rhytmus', D.RNG.erstelle(1), 'kneipe');
+  for (i = 0; i < 4000 && !r.fertig; i++) M.update(r, 1 / 60, r.schaum <= r.marke - 0.02);
+  wahr(r.erfolg && r.fehler === 0, 'drei Ansätze mit Geduld');
+  var r2 = M.starte('rhytmus', D.RNG.erstelle(1), 'kneipe');
+  M.update(r2, 0.1, true);
+  gleich(r2.fehler, 1); wahr(r2.schaum > 1, 'überschäumt'); gleich(r2.score, 0);
+
+  // Truth: drei Fragen, Wahrheit vs. Kurzer
+  var tr = M.starte('truth', D.RNG.erstelle(3), 'restaurant');
+  gleich(tr.fragen.length, 3);
+  wahr(tr.eintraege.some(function (e) { return e.id === 'tw_kurzer'; }), 'Kurzer-Option');
+  M.wahl(tr, 'tw_kurzer'); M.wahl(tr, 'tw_wahrheit', 0); M.wahl(tr, 'tw_wahrheit', 0);
+  wahr(tr.fertig && tr.erfolg && tr.score === 3);
+  var bt = M.belohnung(tr);
+  nah(bt.pegel, TS.KURZER.pegel, 1e-9, 'ein Kurzer im Pegel');
+  wahr(bt.punkte >= TS.KURZER.punkte + 20, 'Punkte: ' + bt.punkte);
+  // Probst-Frage mit „Ja“: Anwärter-Ansehen steigt
+  var tq = M.starte('truth', D.RNG.erstelle(3), 'restaurant');
+  tq.fragen = TS.BEICHTE.filter(function (q) { return q.id === 'probst'; }).concat(TS.BEICHTE.slice(0, 2)); tq.f = 0;
+  tq.eintraege = [{ id: 'tw_wahrheit', daten: 0 }];
+  M.wahl(tq, 'tw_wahrheit', 0);
+  gleich(tq.summe.anwaerter.raphael, 10, 'Probst +10');
+  // Im Spiel: Truth-Wahl über das Menü
+  var t = neuesSpielTest(D), S = t.S;
+  erledigt(S); t.Sp.setze(S, { minute: 13 * 60 }); t.Sp.geheZuStation(S, 'restaurant', 'stammtisch', t.X);
+  S.overlay = D.Minispiele.starte('truth', S.rng, 'restaurant');
+  var vorher = S.runden.anwaerter.raphael;
+  for (i = 0; i < 3; i++) t.Sp.waehle(S, S.overlay.eintraege[0], t.X);
+  t.Sp.update(S, 0.01, t.X);
+  gleich(S.overlay, null, 'Beichte zu Ende');
+  wahr(S.runden.anwaerter.raphael !== undefined && vorher !== undefined, 'Anwärter-Zähler da');
+  // Alle neuen Spiele lassen sich als Overlay zeichnen (quer und hochkant)
+  var log = [], cv = mockCanvas(log), Rd = D.Render.erstelle(cv, cv.ownerDocument);
+  ['dampfhammer', 'sinnlos', 'kings', 'flunky', 'rhytmus', 'truth'].forEach(function (id) {
+    S.overlay = D.Minispiele.starte(id, S.rng, 'kneipe');
+    for (var j = 0; j < 40; j++) D.Minispiele.update(S.overlay, 0.05, j % 9 === 0);
+    D.Render.zeichne(Rd, S);
+    D.Render.setzeBildschirm(Rd, true); D.Render.zeichne(Rd, S); D.Render.setzeBildschirm(Rd, false);
+    wahr(log.some(function (z) { return typeof z === 'string' && z.indexOf(S.overlay.titel.slice(0, 6)) >= 0; }), 'Titel gezeichnet: ' + id);
+  });
+});
+
+test('287 v38 Audio: Effekt-Drossel, Treffer-Töne je Spiel, Ducking ohne Kontext sicher', function () {
+  var D = lade(), Ton = D.Ton;
+  var st = {};
+  wahr(Ton.drossel(st, 'pling', 1.0)); wahr(!Ton.drossel(st, 'pling', 1.03), 'zu schnell gedrosselt');
+  wahr(Ton.drossel(st, 'pling', 1.0 + Ton.FX_ABSTAND + 0.001)); wahr(Ton.drossel(st, 'bing', 1.03), 'anderer Effekt frei');
+  wahr(Ton.trefferFreq('dampfhammer') < Ton.trefferFreq('deckel'), 'Hammer dumpfer als Deckel');
+  gleich(Ton.trefferFreq('gibtsnicht'), 1047);
+  var t = Ton.erstelle(null);
+  ['treffer', 'fehler', 'roulette', 'duck'].forEach(function (k) { wahr(typeof t[k] === 'function', k); });
+  t.treffer('deckel'); t.fehler(); t.roulette(true);
+  gleich(t.duck(1), false, 'ohne Kontext kein Ducking, kein Fehler');
+  wahr(Ton.DUCK.tief > 0 && Ton.DUCK.tief < 1);
 });
 
 (async function () {

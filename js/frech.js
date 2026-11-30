@@ -26,6 +26,34 @@
     'Ritzi, du Knallkopf!'
   ];
 
+  // v0.38: situative Pöbelei bei Fehlversuchen im Minispiel. {name} = Name der Spielfigur.
+  var MINISPIEL = {
+    prost: ['{name}, du Lauch, des war a Fehlstart!', 'Erst lesen, dann drücken, {name}!'],
+    deckel: ['{name}, mit dene Händ flippt koiner en Deckel.', 'Deckel am Boden. Kehrwoche für {name}!'],
+    krug: ['{name}, Maßkrug halten, ned streicheln!', 'Des hält mei Oma länger, {name}.'],
+    dampfhammer: ['Aus em Takt, {name}! Hammer weg!', '{name} haut daneben. Der Tisch lacht.'],
+    sinnlos: ['Sinnlos, {name}. Wie S21.', 'Warum? Darum, {name}.'],
+    rhytmus: ['Schäumt über! {name}, gib her, Bua.', '{name}, a Pils braucht Zeit!'],
+    kings: ['{name} kennt die Kehrwoche ned. Trink!', 'Karte verpennt, {name}.'],
+    flunky: ['{name} wirft wie a Kehrbesen.', 'Daneben, {name}! Bundschuh rennt schon.'],
+    shottrain: ['{name}, des war koin Zug, des war a Bummelbahn.'],
+    alle: ['Heilandsack, {name}, des war nix.', '{name}, des üben mir nomal.']
+  };
+  function minispielZeile(mgId, name, n) {
+    var pool = MINISPIEL[mgId] || MINISPIEL.alle;
+    var z = pool[(n | 0) % pool.length];
+    return z.split('{name}').join(name || 'Du');
+  }
+  // Sprecher für die Pöbelei: anwesender NPC, steht, ohne Blase, nicht Tobi (redet nur Elon), nicht die Spielfigur selbst.
+  function fehlversuch(npcs, ort, mgId, spielerName, n) {
+    var kand = (npcs || []).filter(function (q) {
+      return q.aktiv && !q.liegt && q.karteId === ort && !q.blase && q.id !== 'tobi' && !(q.char && q.char.name === spielerName);
+    });
+    if (!kand.length) return null;
+    var wer = kand[(n | 0) % kand.length];
+    return { npc: wer, text: minispielZeile(mgId, spielerName, n) };
+  }
+
   function intervall(n) { return 18 + (((n | 0) * 5) % 13); }
 
   // Liefert {text, art} abwechselnd: gerade n Raphi-Gag, ungerade frech
@@ -52,5 +80,5 @@
 
   function vorschau(state) { var c = { n: state.n, r: state.r, f: state.f }; return naechster(c); }
 
-  Saufi.Frech = { vorschau: vorschau, RAPHI: RAPHI, FRECH: FRECH, intervall: intervall, naechster: naechster, sprecher: sprecher };
+  Saufi.Frech = { MINISPIEL: MINISPIEL, minispielZeile: minispielZeile, fehlversuch: fehlversuch, vorschau: vorschau, RAPHI: RAPHI, FRECH: FRECH, intervall: intervall, naechster: naechster, sprecher: sprecher };
 })(globalThis);

@@ -4,6 +4,22 @@ Fiktives Spaß-Spiel für Erwachsene (**ab 18**). Öffentliches Repo, spielbar u
 
 Samstag, 08:00, Stuttgart im Kessel. Du bist Tobi und willst bis Sonntag 04:00 nicht nur durchhalten, sondern noch stehen. Zu jeder Mittrunde musst Du am Stammtisch sein, dazwischen isst Du, holst Wasser und mogelst Dich durch. Das Licht wandert von grün-sonnig bis tiefschwarz mit leuchtenden Fenstern und Neon. Reines JavaScript, Canvas, alles per Code gezeichnet, kein Build, nichts zu installieren.
 
+## Neu in v38
+
+Umsetzung der Spieldesign-Reviews (Claude Opus und Grok Unhinged), alle 13 freigegebenen Punkte:
+
+- **Mittrunden mit Stuttgart-Titeln und eigenem Ausruf:** Weckle-Runde, Besen-Viertele, Bierdeckel-Gericht, Tischrede, Theo-Runde, Kehraus.
+- **Runde 3 – Bierdeckel-Gericht:** Am Stammtisch kannst du Stöckle einmal zum Duell fordern. Drei saubere Flips in 14 s schieben ein Pils zu ihm, verloren bekommst du eins dazu.
+- **Runde 6 – Kehraus:** Die Gläser hängen von der Teamstimmung ab (Team 5: 3 Kurze, Team 2–4: 3 Kurze + 1 Pils, darunter 4 Kurze). Tauschen geht nicht („Beim Kehraus wird ned beschissen“). Dafür gibt es einmal den Roulette-Kurzer: drei Gläser, eins ist Feinstaub-Wasser.
+- **Press11-Taufe:** Aufnahmen sind bis zum Kehraus nur vorgemerkt, die Taufe läuft erst nach dem Finale. Ist Probst noch nicht so weit, gibt es die Anwärter-Pointe.
+- **Bierdeckel-Flip:** Ein Fehldruck kostet einen Deckel und sperrt kurz, jeder Treffer hebt die Schwelle und macht den Balken schneller. Dauerdrücken gewinnt nicht mehr.
+- **Reaktions-Prost:** Ein Fehlstart kostet einen Punkt und schiebt den nächsten Ruf nach hinten.
+- **Team-Bonus aus Minispielen** gibt es nur noch einmal pro Ort.
+- **Pöbelei:** Bei jedem Fehlversuch im Minispiel sagt ein anwesender Kumpel etwas Freches (nie Tobi, höchstens alle 2,5 s).
+- **Echte Spiele statt Aliase und Platzhalter:** Dampfhammer (Tisch-Trommel), Sinnlos saufen (Chaos-Medley), Press11-Deck (Kings), Schlossgarten-Flunky, das 7-Minuten-Pils (Zapfhahn-Rhythmus) und die Beichte im Besen (Wahrheit oder Kurzer). Code in `js/trinkspiele.js`.
+- **Pannen:** fünf neue Stuttgart-Pannen; in Vorwarnung und Frist einer Mittrunde kommen passende Pannen doppelt so oft. „Glas verwechselt“ während der Runde spart ein Glas ohne Risiko.
+- **Ton:** neue Treffer-, Fehler- und Roulette-Klänge, gedrosselte Effekte gegen Klangbrei, die Musik duckt sich unter Rundenglocke und Taufe.
+
 ## Neu in v37
 
 - Rund um die Stadtkarte liegt ein gesperrter Rand, 38 Kacheln breit. An der Innenkante steht eine Mauer, der Rest des Streifens ist ebenfalls nicht begehbar. Die Figur läuft an der Mauer entlang, statt in der Ecke festzuhängen. Die Kamera kann bis in den Streifen mitwandern, deshalb bleibt die Figur auch am Kartenrand in der Mitte. Spawn und Fundsachen bleiben in der Stadt.
