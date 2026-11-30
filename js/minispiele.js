@@ -1,6 +1,6 @@
 /* Trinkspiel-Minispiele: kurz (< 45 s), Tastatur+Touch, per Esc/X/Klick daneben abbrechbar.
-   Mäxle ist ein eigenes Würfelspiel. Dampfhammer und Sinnlos bleiben Gag-Aliase
-   für Krug und Deckel und sagen das im Titel. */
+   Mäxle ist ein eigenes Würfelspiel. v0.38: Dampfhammer, Sinnlos saufen, Kings, Flunky, Rhythmus und Truth
+   sind echte Spiele und liegen in trinkspiele.js (Saufi.Trinkspiele). Fehlversuche zählen in mg.fehler. */
 (function (g) {
   'use strict';
   var Saufi = g.Saufi = g.Saufi || {};
@@ -9,19 +9,25 @@
     { id: 'deckel', name: 'Bierdeckel-Flip', ort: ['kneipe'], dauer: 20 },
     { id: 'prost', name: 'Reaktions-Prost', ort: ['kneipe', 'restaurant', 'disko'], dauer: 15 },
     { id: 'krug', name: 'Maßkrugstemmen', ort: ['kneipe', 'disko'], dauer: 25 },
-    { id: 'kings', name: 'Kings-Cup-light', ort: ['restaurant', 'kneipe'], dauer: 40 },
-    { id: 'flunky', name: 'Flunkyball-Light', ort: ['disko'], dauer: 35 },
-    { id: 'rhytmus', name: 'Zapfhahn-Rhythmus', ort: ['kneipe'], dauer: 20 },
-    { id: 'truth', name: 'Wahrheit oder Kurzer (soft)', ort: ['restaurant'], dauer: 30 },
+    { id: 'kings', name: 'Press11-Deck (Kehrwoche-Cup)', ort: ['restaurant', 'kneipe'], dauer: 25 },
+    { id: 'flunky', name: 'Schlossgarten-Flunky', ort: ['kneipe', 'disko'], dauer: 30 },
+    { id: 'rhytmus', name: 'Zapfhahn-Rhythmus: das 7-Minuten-Pils', ort: ['kneipe'], dauer: 24 },
+    { id: 'truth', name: 'Beichte im Besen (Wahrheit oder Kurzer)', ort: ['restaurant'], dauer: 40 },
     { id: 'shottrain', name: 'Disko Shot-Train', ort: ['disko'], dauer: 5 },
     { id: 'maexle', name: 'Mäxle', ort: ['kneipe', 'restaurant', 'disko'], dauer: 40 },
-    { id: 'dampfhammer', name: 'Dampfhammer', gag: true, kern: 'krug', ort: ['kneipe', 'disko'], dauer: 25 },
-    { id: 'sinnlos', name: 'Sinnlos saufen', gag: true, kern: 'deckel', ort: ['kneipe', 'restaurant', 'disko'], dauer: 20 }
+    { id: 'dampfhammer', name: 'Dampfhammer', ort: ['kneipe', 'disko'], dauer: 25 },
+    { id: 'sinnlos', name: 'Sinnlos saufen', ort: ['kneipe', 'restaurant', 'disko'], dauer: 20 }
   ];
 
-  // Gag-Alias: anderer Name, gleicher Kern. Kein stiller Fake.
-  var SIEBOLD_ALIAS = { dampfhammer: 'krug', sinnlos: 'deckel' };
-  var SIEBOLD_TITEL = { dampfhammer: 'Dampfhammer', sinnlos: 'Sinnlos saufen' };
+  // v0.38: keine Gag-Aliase mehr. GAG bleibt als leere Tabelle für alte Aufrufer.
+  var SIEBOLD_ALIAS = {};
+  var SIEBOLD_TITEL = {};
+  // Deckel: Fehldruck kostet einen Deckel, danach Cooldown; die Schwelle steigt je Treffer, der Balken wird schneller.
+  var DECKEL = { schwelle: 0.78, schwelleProTreffer: 0.03, cool: 0.5, tempo: 5.2, tempoProTreffer: 0.5 };
+  var DECKEL_TEXTE = ['Ein Deckel. Des kann jeder.', 'Zwei. Stöckle guckt.', 'Drei – der Wirt guckt auch.', 'Vier! Kesselrekord in Sicht.', 'FÜNF. Bierdeckel-König vom Bohnenviertel.'];
+  // Prost: Fehlstart kostet einen Punkt und schiebt den nächsten Ruf etwas nach hinten.
+  var PROST_FEHLSTART_NACH = 0.4;
+  function fehler(mg) { mg.fehler = (mg.fehler || 0) + 1; }
   var KERN_NAME = { prost: 'Reaktions-Prost', krug: 'Maßkrugstemmen', deckel: 'Bierdeckel-Flip' };
 
   // Krug: erst tippen bis der Krug steht, dann im engen Fenster halten.
@@ -140,6 +146,10 @@
     ];
     return mg;
   }
+  function wahl(mg, id, daten) {
+    if (mg && mg.modul === 'trinkspiele' && Saufi.Trinkspiele) return Saufi.Trinkspiele.wahl(mg, id, daten);
+    return maexleWahl(mg, id, daten);
+  }
   function maexleWahl(mg, id, daten) {
     if (!mg || mg.id !== 'maexle' || mg.fertig) return mg;
     if (id === 'mx_wurf' && mg.phase === 'wurf') {
@@ -170,42 +180,39 @@
     return mg;
   }
 
+  var LABEL = {
+    deckel: 'Minispiel: Bierdeckel-Flip', prost: 'Minispiel: Reaktions-Prost', krug: 'Minispiel: Maßkrugstemmen', shottrain: 'Minispiel: Disko Shot-Train',
+    maexle: 'Mäxle — zwei Würfel', dampfhammer: 'Dampfhammer — Tisch-Trommel', sinnlos: 'Sinnlos saufen — Chaos-Medley',
+    kings: 'Minispiel: Press11-Deck', flunky: 'Minispiel: Schlossgarten-Flunky', rhytmus: 'Minispiel: 7-Minuten-Pils', truth: 'Minispiel: Beichte im Besen'
+  };
+  var SIEBOLD = { maexle: true, dampfhammer: true, sinnlos: true };
+  var REIHENFOLGE = ['deckel', 'prost', 'krug', 'shottrain', 'maexle', 'dampfhammer', 'sinnlos', 'kings', 'flunky', 'rhytmus', 'truth'];
+  // Aus IDEEN abgeleitet (Orte nur noch an einer Stelle gepflegt).
   function eintraegeFuerOrt(ort) {
-    return [
-      { id: 'deckel', label: 'Minispiel: Bierdeckel-Flip', ortOk: ort === 'kneipe' },
-      { id: 'prost', label: 'Minispiel: Reaktions-Prost', ortOk: ort === 'kneipe' || ort === 'restaurant' || ort === 'disko' },
-      { id: 'krug', label: 'Minispiel: Maßkrugstemmen', ortOk: ort === 'kneipe' || ort === 'disko' },
-      { id: 'shottrain', label: 'Minispiel: Disko Shot-Train', ortOk: ort === 'disko' },
-      { id: 'maexle', label: 'Mäxle — zwei Würfel', siebold: true, ortOk: ort === 'kneipe' || ort === 'restaurant' || ort === 'disko' },
-      { id: 'dampfhammer', label: 'Dampfhammer — Gag-Alias, eigentlich dasselbe', siebold: true, gag: true, kern: 'krug', ortOk: ort === 'kneipe' || ort === 'disko' },
-      { id: 'sinnlos', label: 'Sinnlos saufen — Gag-Alias, eigentlich dasselbe', siebold: true, gag: true, kern: 'deckel', ortOk: ort === 'kneipe' || ort === 'restaurant' || ort === 'disko' }
-    ].filter(function (e) { return e.ortOk; });
+    var out = [];
+    REIHENFOLGE.forEach(function (id) {
+      var idee = IDEEN.filter(function (i) { return i.id === id; })[0];
+      if (!idee || idee.ort.indexOf(ort) < 0) return;
+      var e = { id: id, label: LABEL[id] || ('Minispiel: ' + idee.name), ortOk: true };
+      if (SIEBOLD[id]) e.siebold = true;
+      out.push(e);
+    });
+    return out;
   }
 
   function starte(id, rng, ort) {
     if (id === 'maexle') return maexleStart(rng, ort);
-    if (SIEBOLD_ALIAS[id]) {
-      var kern = SIEBOLD_ALIAS[id];
-      var genannt = starte(kern, rng, ort);
-      if (!genannt) return null;
-      genannt.angebot = id;
-      genannt.gagAlias = true;
-      genannt.kern = kern;
-      genannt.titel = SIEBOLD_TITEL[id] + ' (Gag-Alias)';
-      genannt.untertitel = 'eigentlich dasselbe: ' + (KERN_NAME[kern] || kern);
-      genannt.hinweis = 'Gag-Alias, eigentlich dasselbe (' + (KERN_NAME[kern] || kern) + '). Siebold hat die Würfel vergessen. ' + (genannt.hinweis || '');
-      return genannt;
-    }
+    if (Saufi.Trinkspiele && Saufi.Trinkspiele.kann(id)) return Saufi.Trinkspiele.starte(id, rng, ort);
     if (id === 'deckel') {
-      return { id: id, art: 'minispiel', titel: 'Bierdeckel-Flip', t: 0, dauer: 18, ziel: 5, score: 0, phase: 'bereit', cool: 0,
-        hinweis: 'E / Tippen im richtigen Moment (Balken voll). 5 Treffer!', index: 0,
+      return { id: id, art: 'minispiel', titel: 'Bierdeckel-Flip', t: 0, dauer: 18, ziel: 5, score: 0, phase: 'bereit', cool: 0, ph: 0, fehler: 0,
+        hinweis: 'E / Tippen, wenn der Balken voll ist. 5 Treffer! Daneben kostet einen Deckel, der Stapel wird schneller.', index: 0,
         eintraege: [{ label: 'Flip! (E)', id: 'mg_aktion' }, { label: 'Abbrechen', id: 'zurueck' }] };
     }
     if (id === 'prost') {
       var pr = prostRuf(ort);
       return { id: id, art: 'minispiel', titel: 'Reaktions-Prost', t: 0, dauer: 14, score: 0, ziel: 4, phase: 'warte', next: 0.8 + rng.next() * 0.8, fenster: 0,
         ruf: pr.ruf, ton: pr.ton, ort: ort || '',
-        rufNr: 0,
+        rufNr: 0, fehler: 0,
         hinweis: 'Wenn „' + pr.ruf + '“ kommt: sofort E / Tippen. Steht PROBST!, nicht drücken.', index: 0,
         eintraege: [{ label: 'Wart…', id: 'mg_aktion' }, { label: 'Abbrechen', id: 'zurueck' }] };
     }
@@ -247,12 +254,12 @@
       mg.kraft = 0;
       mg.phase = 'stemmen';
       mg.haltZeit = 0;
-      mg.feedback = 'Überkippt – Schaum überall.';
+      mg.feedback = 'Überkippt – Schaum überall.'; fehler(mg);
       mg.eintraege[0].label = 'Stemmen! (E)';
     } else if (mg.kraft < KRUG.haltAb - 0.08) {
       mg.phase = 'stemmen';
       mg.haltZeit = 0;
-      mg.feedback = 'Zu locker. Nochmal stemmen.';
+      mg.feedback = 'Zu locker. Nochmal stemmen.'; fehler(mg);
       mg.eintraege[0].label = 'Stemmen! (E)';
     } else {
       var war = vorher >= KRUG.sweetMin && vorher <= KRUG.sweetMax;
@@ -277,14 +284,27 @@
     mg.t += dt;
     if (mg.t >= mg.dauer) { mg.fertig = true; mg.erfolg = mg.score >= (mg.ziel || 1); return mg; }
 
-    if (mg.id === 'deckel') {
+    if (mg.modul === 'trinkspiele' && Saufi.Trinkspiele) {
+      Saufi.Trinkspiele.update(mg, dt, aktion, opt);
+    } else if (mg.id === 'deckel') {
       mg.phaseT = (mg.phaseT || 0) + dt;
-      var pulse = 0.5 + 0.5 * Math.sin(mg.phaseT * 5.2);
+      // Phase akkumulieren, damit der Balken beim Tempowechsel nicht springt
+      mg.ph = (mg.ph || 0) + dt * (DECKEL.tempo + mg.score * DECKEL.tempoProTreffer);
+      var pulse = 0.5 + 0.5 * Math.sin(mg.ph);
       mg.balken = pulse;
+      mg.cool = Math.max(0, (mg.cool || 0) - dt);
       if (aktion) {
-        if (pulse > 0.78) { mg.score += 1; mg.feedback = 'Sauberer Flip!'; }
-        else { mg.feedback = 'Daneben – Deckel auf dem Boden.'; }
-        if (mg.score >= mg.ziel) { mg.fertig = true; mg.erfolg = true; }
+        if (mg.cool > 0) { mg.feedback = 'Wart, der Deckel liegt noch am Boden.'; }
+        else {
+          var schwelle = Math.min(0.97, DECKEL.schwelle + mg.score * DECKEL.schwelleProTreffer);
+          mg.schwelle = schwelle;
+          if (pulse > schwelle) { mg.score += 1; mg.feedback = DECKEL_TEXTE[Math.min(DECKEL_TEXTE.length - 1, mg.score - 1)]; }
+          else {
+            mg.score = Math.max(0, mg.score - 1); mg.cool = DECKEL.cool; fehler(mg);
+            mg.feedback = 'Deckel auf dem Boden. Einer weniger.';
+          }
+          if (mg.score >= mg.ziel) { mg.fertig = true; mg.erfolg = true; }
+        }
       }
     } else if (mg.id === 'prost') {
       var ruf = mg.ruf || 'PROST!';
@@ -303,7 +323,7 @@
       if (mg.phase === 'jetzt') {
         if (aktion) {
           if (mg.falle || mg.gezeigt === PROBST_WORT) {
-            mg.score -= 1;
+            mg.score -= 1; fehler(mg);
             mg.feedback = PROBST_BLASE;
             mg.blase = PROBST_BLASE;
             mg.falle = false;
@@ -324,7 +344,11 @@
           }
         }
       }
-      if (aktion && !getroffen && mg.phase === 'warte') mg.feedback = 'Zu früh – Fehlstart.';
+      if (aktion && !getroffen && mg.phase === 'warte') {
+        mg.score = Math.max(0, mg.score - 1); fehler(mg);
+        mg.next = (mg.next || 0) + PROST_FEHLSTART_NACH;
+        mg.feedback = 'Zu früh – Fehlstart! Einer zurück.';
+      }
     } else if (mg.id === 'krug') {
       krugHalten(mg, dt, aktion, !!opt.halten);
       mg.balken = Math.max(0, Math.min(1, (mg.kraft || 0) / 1.15));
@@ -362,6 +386,7 @@
 
   function belohnung(mg) {
     var b;
+    if (mg && mg.modul === 'trinkspiele' && Saufi.Trinkspiele) return Saufi.Trinkspiele.belohnung(mg);
     if (mg && mg.id === 'maexle') {
       if (mg.erfolg) b = { punkte: 80, pegel: 0, team: 1, alle: !!mg.alleTrinken, text: mg.feedback || 'Mäxle gewonnen. Der andere trinkt.' };
       else b = { punkte: 10, pegel: mg.strafePegel || 0.15, team: 0, alle: !!mg.alleTrinken, text: mg.feedback || 'Trinkstrafe.' };
@@ -372,13 +397,13 @@
     else if (mg.id === 'krug') b = { punkte: 90, pegel: 0.1, team: 0, stand: 3, text: 'Maßkrug gehalten. Arme aus Stahl(filz).' };
     else if (mg.id === 'shottrain') b = { punkte: 100, pegel: 0.14, team: 1, text: 'Shot-Train! Zwei Kurze in fünf Sekunden.' };
     else b = { punkte: 40, pegel: 0.05, team: 0, text: 'Minispiel geschafft.' };
-    if (mg && mg.gagAlias && mg.titel) b.text = mg.titel + ': ' + (mg.untertitel || 'eigentlich dasselbe') + ' ' + b.text;
     return b;
   }
 
   Saufi.Minispiele = {
     IDEEN: IDEEN, KRUG: KRUG, SHOT: SHOT, GAG: SIEBOLD_ALIAS, KERN_NAME: KERN_NAME,
-    eintraegeFuerOrt: eintraegeFuerOrt, starte: starte, update: update, belohnung: belohnung, wahl: maexleWahl,
+    eintraegeFuerOrt: eintraegeFuerOrt, starte: starte, update: update, belohnung: belohnung, wahl: wahl,
+    DECKEL: DECKEL, DECKEL_TEXTE: DECKEL_TEXTE, PROST_FEHLSTART_NACH: PROST_FEHLSTART_NACH, LABEL: LABEL,
     wert: maexleWert, naechstes: maexleNaechstes, leiter: maexleLeiter, npcZweifelt: npcZweifelt,
     bluffRate: bluffRate, BLUFF_RATE: BLUFF_RATE, PROBST_BLUFF: PROBST_BLUFF,
     istProbstFalle: istProbstFalle, PROBST_WORT: PROBST_WORT, PROBST_BLASE: PROBST_BLASE, PROBST_ANTEIL: PROBST_ANTEIL

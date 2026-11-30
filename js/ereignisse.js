@@ -76,14 +76,34 @@
     { id: 'jacke_verdreht', stufe: 2, art: 'panne', text: 'Jacke falschrum, Reißverschluss philosophisch. E: drehen.', loesung: 'aktion', effekt: { punkte: 25 } },
     { id: 'glas_verwechselt', stufe: 2, art: 'panne', text: 'Falsches Glas – war Wasser? War Pils? E: klären.', loesung: 'aktion', effekt: { pegel: 0.05, punkte: 20 } },
     // Stufe 3
-    { id: 'hose_galerie', stufe: 3, art: 'panne', text: 'Hose als Fahne missverstanden. E: Crisis Mode.', loesung: 'aktion', effekt: { punkte: 60, stand: -5, team: -0 } },
+    { id: 'hose_galerie', stufe: 3, art: 'panne', text: 'Hose als Fahne missverstanden. E: Crisis Mode.', loesung: 'aktion', effekt: { punkte: 60, stand: -5, team: 0 } },
     { id: 'freund_tragen', stufe: 3, art: 'interaktion', text: 'Kumpel will getragen werden. E: Schulter anbieten.', loesung: 'aktion', effekt: { punkte: 70, team: 1, stand: -4 } },
     { id: 'disco_spiegel', stufe: 3, art: 'panne', text: 'Du begrüßt dein Spiegelbild. E: Abbruch der Verhandlung.', loesung: 'aktion', effekt: { punkte: 35 } },
     { id: 'kebab_krone', stufe: 3, art: 'panne', text: 'Kebab als Krone. Königlich. E: absetzen.', loesung: 'aktion', effekt: { punkte: 40, stand: -2 } },
     { id: 'lallen_chor', stufe: 3, art: 'panne', text: 'Spontaner Lall-Chor. E: Dirigent sein.', loesung: 'aktion', effekt: { punkte: 50, team: 1 } },
     { id: 'feinstaub_ausrede', stufe: 3, art: 'panne', text: '„Feinstaubalarm, deswegen lalle ich.“ E: nicken.', loesung: 'aktion', effekt: { punkte: 15 } },
-    { id: 'vergleich', stufe: 2, art: 'panne', text: 'Jemand vergleicht den Abend mit letztem Jahr. E: lachen.', loesung: 'aktion', effekt: { punkte: 33, team: 1 } }
+    { id: 'vergleich', stufe: 2, art: 'panne', text: 'Jemand vergleicht den Abend mit letztem Jahr. E: lachen.', loesung: 'aktion', effekt: { punkte: 33, team: 1 } },
+    // v0.38: Stuttgart-Pannen (nur Daten)
+    { id: 'kehrwoche_schild', stufe: 0, art: 'panne', stuttgart: true, text: 'Kehrwoche-Schild am Hotelflur. E: Unterschreiben, bevor die Vermieterin kommt.', loesung: 'aktion', effekt: { punkte: 25 } },
+    { id: 'staeffele_verzaehlt', stufe: 1, art: 'panne', stuttgart: true, text: 'Stäffele verzählt. Bist du jetzt oben oder unten? E: weiter.', loesung: 'aktion', effekt: { punkte: 20, stand: 1 } },
+    { id: 'ubahn_weg', stufe: 2, art: 'panne', stuttgart: true, text: 'Letzte U-Bahn weg. E: Nachtbus-Plan entziffern.', loesung: 'aktion', effekt: { punkte: 35 } },
+    { id: 's21_erklaert', stufe: 2, art: 'panne', stuttgart: true, text: 'Jemand erklärt S21. Schon wieder. E: nicken und flüchten.', loesung: 'aktion', effekt: { punkte: 30, team: 1 } },
+    { id: 'fernsehturm_viertele', stufe: 3, art: 'panne', stuttgart: true, text: 'Du willst dem Fernsehturm ein Viertele ausgeben. E: Freunde halten dich ab.', loesung: 'aktion', effekt: { punkte: 45, stand: -2 } }
   ];
+  // v0.38: Pannen in der Mittrunden-Frist. Passende Pannen je Rundenlage, Cooldown halbiert.
+  var FRIST_BEVORZUGT = {
+    pils: ['glas_verwechselt', 'bierdeckel_haar'],
+    kurzer: ['disco_spiegel', 'glas_verwechselt'],
+    radler: ['doener_teilen', 'kehrwoche_schild'],
+    warnung_restaurant: ['doener_teilen']
+  };
+  function fristPool(ctx) {
+    if (!ctx || !ctx.runde) return [];
+    var r = ctx.runde, ids = [];
+    if (r.status === 'warnung' && r.ort === 'restaurant') ids = FRIST_BEVORZUGT.warnung_restaurant;
+    else if (r.status === 'aktiv') ids = FRIST_BEVORZUGT[r.getraenk] || [];
+    return PANNEN.filter(function (p) { return ids.indexOf(p.id) >= 0; });
+  }
 
   function stufeVonPegel(pegel) {
     if (pegel >= 3.0) return 3;
@@ -108,8 +128,20 @@
   function updatePannen(p, dt) { p.t += dt; if (p.aktiv) { p.aktiv.rest -= dt; if (p.aktiv.rest <= 0) p.aktiv = null; } }
 
   // Zufaellige Panne vorschlagen, wenn Cooldown vorbei und Pegel-Stufe passt. Hoehere Stufen nur bei hoeherem Pegel.
-  function wuerflePanne(p, rng, pegel) {
+  // ctx optional: { frist: true, runde } während Vorwarnung/aktiver Runde. Dann passende Pannen bevorzugt und halber Cooldown.
+  function wuerflePanne(p, rng, pegel, ctx) {
     if (p.aktiv || p.t < p.coolBis) return null;
+    var frist = !!(ctx && ctx.frist);
+    if (frist) {
+      var fp = fristPool(ctx);
+      if (fp.length && rng.next() < 0.6) {
+        var fw = rng.pick(fp);
+        p.aktiv = { id: fw.id, def: fw, rest: 12, frist: true };
+        p.gesehen[fw.id] = true;
+        p.coolBis = p.t + (45 + rng.next() * 40) / 2;
+        return p.aktiv;
+      }
+    }
     var pool = panneFuerPegel(pegel);
     if (!pool.length) return null;
     // Bevorzuge ungesehene und hoehere Stufen leicht
@@ -120,9 +152,9 @@
       if (hoch.length) gewichtet = hoch;
     }
     var wahl = rng.pick(gewichtet);
-    p.aktiv = { id: wahl.id, def: wahl, rest: 12 };
+    p.aktiv = { id: wahl.id, def: wahl, rest: 12, frist: frist };
     p.gesehen[wahl.id] = true;
-    p.coolBis = p.t + 45 + rng.next() * 40;
+    p.coolBis = p.t + (45 + rng.next() * 40) / (frist ? 2 : 1);
     return p.aktiv;
   }
 
@@ -130,7 +162,7 @@
     if (!p.aktiv) return null;
     var def = p.aktiv.def;
     if (via !== def.loesung && !(def.loesung === 'wasser' && via === 'wasser')) return null;
-    var out = { def: def, effekt: def.effekt || {} };
+    var out = { def: def, effekt: def.effekt || {}, frist: !!p.aktiv.frist };
     p.aktiv = null;
     return out;
   }
@@ -181,6 +213,7 @@
   Saufi.Ereignisse = {
     Joint: Joint, Boost: Boost, SCHWAMMIG_SEK: SCHWAMMIG_SEK,
     PANNEN: PANNEN, stufeVonPegel: stufeVonPegel, panneFuerPegel: panneFuerPegel, panneNurStufe: panneNurStufe,
+    FRIST_BEVORZUGT: FRIST_BEVORZUGT, fristPool: fristPool,
     erstellePannen: erstellePannen, updatePannen: updatePannen, wuerflePanne: wuerflePanne, loesePanne: loesePanne,
     Hecke: Hecke
   };

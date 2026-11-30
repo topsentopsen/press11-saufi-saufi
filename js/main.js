@@ -3,7 +3,7 @@
 (function (g) {
   'use strict';
   var Saufi = g.Saufi = g.Saufi || {};
-  var K = 16, VERSION = '0.37', MIN_CSS_SCHRIFT = 9;
+  var K = 16, VERSION = '0.38', MIN_CSS_SCHRIFT = 9;
 
   // ---------------------------------------------------------------- Neues Spiel
   function wendeCharStats(S, char) {
@@ -231,17 +231,21 @@
     if (!r) return;
     var T = X.T, res;
     function npcsTrinken() { Saufi.NPCs.trinkeRunde(S.npcs, r); }
-    function pegelWerte(glaeser) { Saufi.Pegel.trinke(S.fig, r.getraenk, glaeser * jointFaktor(S) * gasFaktor(S)); }
+    function pegelWerte(glaeser) {
+      var pils = Math.min(glaeser, r.pils || 0), rest = glaeser - pils;
+      if (rest > 0) Saufi.Pegel.trinke(S.fig, r.getraenk, rest * jointFaktor(S) * gasFaktor(S));
+      if (pils > 0) Saufi.Pegel.trinke(S.fig, 'pils', pils * jointFaktor(S) * gasFaktor(S));
+    }
     if (art === 'runde_trinken') {
       var rest = r.rest; res = Saufi.Runden.trinke(rs, r, minute(S));
       pegelWerte(rest); npcsTrinken(); S.stats.getrunken += rest;
       Saufi.Punkte.add(S.punkte, res.punkte, 'Mittrunde');
       sagProst(S, T, '+' + res.punkte, 2.2);
-      nachRunde(S, res);
+      nachRunde(S, res, X, r);
     } else if (art === 'runde_frei') {
       var schaut = probstSchaut(S);
       res = Saufi.Runden.tausche(rs, r, S.cheats, S.rng, minute(S), schaut);
-      if (!res.erlaubt) { sag(S, 'Der Wirt wird misstrauisch: höchstens 3 Tauschgeschäfte pro Runde.', 3, 'schlecht'); return; }
+      if (!res.erlaubt) { sag(S, res.finale ? res.text : 'Der Wirt wird misstrauisch: höchstens 3 Tauschgeschäfte pro Runde.', 3, 'schlecht'); return; }
       S.stats.getauscht += 1;
       if (res.erwischt) {
         Saufi.Pegel.trinke(S.fig, r.getraenk, res.nachtrunk * gasFaktor(S));
@@ -258,7 +262,7 @@
       } else if (res.fertig) {
         npcsTrinken(); Saufi.Punkte.add(S.punkte, res.punkte, 'Mittrunde (Alkoholfrei)');
         sagProst(S, T, 'Niemand hat was gemerkt. +' + res.punkte, 2.4);
-        nachRunde(S, res);
+        nachRunde(S, res, X, r);
       } else {
         sag(S, 'Heimlich getauscht! Noch ' + res.rest + ' Glas.', 2, 'gut'); T.pling(); erfolgBing(X);
         stammtisch(S, X);                                  // Menue wieder auf
@@ -270,8 +274,66 @@
       if (Saufi.Runden.verloren(rs)) beende(S, false, 'Teamstimmung 0: alle gehen heim.', X);
     }
   }
-  function nachRunde(S, res) {
+  function nachRunde(S, res, X, r) {
     if (res && res.aufgenommen && res.aufgenommen.length) res.aufgenommen.forEach(function (id) { S.aufnahmeWartet.push(id); });
+    if (r && r.regel === 'finale' && r.status === 'erledigt') taufe(S, X);
+  }
+  // v0.38: Press11-Taufe erst im Finale. Aufnahmen aus Runde 1–5 sind nur vorgemerkt.
+  function taufe(S, X) {
+    if (S.taufe) return;
+    S.taufe = true;
+    var T = X && X.T;
+    sag(S, Saufi.Runden.TAUFE_TEXT, 5, 'gross');
+    S.aufnahmeWartet.splice(0).forEach(function (id) {
+      Saufi.Punkte.add(S.punkte, 200, 'Aufnahme');
+      sag(S, 'WILLKOMMEN BEI PRESS11, ' + Saufi.Charaktere.holen(id).name.toUpperCase() + '!', 4, 'gross');
+    });
+    if (T && T.fanfare) T.fanfare();
+    if (T && T.duck) T.duck(2.5);
+    if (S.runden.anwaerter.raphael !== undefined && !S.runden.aufgenommen.raphael) sag(S, 'Probst bleibt Anwärter, bis er Gas gibt.', 4, 'info');
+    sag(S, 'Nachtbus Richtung Hotel. Irgendwer singt. Irgendwer fehlt. Klassisch.', 4, 'info');
+  }
+  // Runde 3: Duell-Ergebnis anwenden
+  function duellEnde(S, X, sieg) {
+    var r = Saufi.Runden.aktive(S.runden);
+    var res = r && Saufi.Runden.duell(S.runden, r, sieg, minute(S));
+    if (!res) return;
+    if (res.fertig) {
+      Saufi.NPCs.trinkeRunde(S.npcs, r);
+      Saufi.Punkte.add(S.punkte, res.punkte, 'Mittrunde (Duell)');
+      sagProst(S, X.T, 'Duell gewonnen, Runde durch. +' + res.punkte, 2.6);
+      nachRunde(S, res, X, r);
+      return;
+    }
+    if (res.punkte) Saufi.Punkte.add(S.punkte, res.punkte, 'Duell');
+    sag(S, res.text + ' Noch ' + res.rest + ' Glas.', 3, sieg ? 'gut' : 'schlecht');
+    stammtisch(S, X);
+  }
+  // Runde 6: Roulette-Kurzer
+  function rouletteMenue(S) {
+    var e = Saufi.Runden.ROULETTE_SLOTS.map(function (sl) { return { label: 'Glas ' + sl, id: 'runde_roulette', daten: sl }; });
+    e.push({ label: 'Zurück', id: 'runde_zurueck' });
+    oeffneMenue(S, 'Roulette-Kurzer', ['Drei Gläser. Zwei Kurze, eins ist Feinstaub-Wasser. Welches nimmst du?'], e);
+  }
+  function rouletteWahl(S, X, slot) {
+    var r = Saufi.Runden.aktive(S.runden);
+    var res = r && Saufi.Runden.roulette(S.runden, r, slot, S.rng, minute(S));
+    if (!res) return;
+    if (res.getrunken) { Saufi.Pegel.trinke(S.fig, res.getrunken, jointFaktor(S) * gasFaktor(S)); S.stats.getrunken += 1; if (X.T && X.T.schluck) X.T.schluck(); }
+    Saufi.Punkte.add(S.punkte, res.punkte, 'Roulette');
+    if (X.T && X.T.roulette) X.T.roulette(res.wasser);
+    if (res.wasser) {
+      sag(S, 'Feinstaub-Wasser ' + res.wahl + '! Kein Pegel. Der Tisch singt: „Feinstaubalarm!“', 3.5, 'gut');
+      var chor = Saufi.Frech.fehlversuch(S.npcs, S.ort, 'alle', S.char && S.char.name, (S.frech && S.frech.f) | 0);
+      var chorText = 'Feinstaub-Wasser? Des isch Betrug, ' + (S.char ? S.char.name : 'du') + '!';
+      if (chor) chor.npc.blase = { text: chorText, rest: Saufi.Hinweise.blaseDauer(chorText) };
+    } else sag(S, 'Glas ' + res.wahl + ': Kurzer! Das Wasser stand ' + res.wasserSlot + '.', 3, 'info');
+    if (res.fertig) {
+      Saufi.NPCs.trinkeRunde(S.npcs, r);
+      Saufi.Punkte.add(S.punkte, res.erfolg.punkte, 'Mittrunde');
+      sagProst(S, X.T, '+' + res.erfolg.punkte, 2.2);
+      nachRunde(S, res.erfolg, X, r);
+    } else stammtisch(S, X);
   }
 
   // ---------------------------------------------------------------- Menues
@@ -310,12 +372,21 @@
     var abgelenkt = probstAbgelenkt(S);
     var falle = !abgelenkt && probstDa(S);
     var tauschLabel = falle ? 'Alkoholfrei tauschen — Probst passt auf' : 'Alkoholfrei tauschen (heimlich)';
-    var zeilen = [{ label: 'Mittrinken (' + r.rest + ' × ' + gl + ')', id: 'runde_trinken' },
-      { label: tauschLabel, rechts: frei + ' frei', id: 'runde_frei', aktiv: frei > 0 },
+    var finale = r.regel === 'finale';
+    var pils = Math.min(r.rest, r.pils || 0);
+    var trinkLabel = pils > 0 ? 'Mittrinken (' + (r.rest - pils) + ' × ' + gl + ' + ' + pils + ' × ' + Saufi.Getraenke.LISTE.pils.label + ')' : 'Mittrinken (' + r.rest + ' × ' + gl + ')';
+    var zeilen = [{ label: trinkLabel, id: 'runde_trinken' },
+      finale ? { label: 'Tauschen: ' + Saufi.Runden.FINALE_KEIN_TAUSCH, id: 'runde_frei', aktiv: false }
+        : { label: tauschLabel, rechts: frei + ' frei', id: 'runde_frei', aktiv: frei > 0 },
       { label: 'Ablehnen (Team -1, Standf. -15)', id: 'runde_ablehnen' }];
-    if (r.ort === 'disko' && r.getraenk === 'kurzer' && r.rest === 2) zeilen.push({ label: 'Shot-Train: zwei Kurze in 5 s', id: 'minispiel', daten: 'shottrain', anRunde: true });
-    var kopf = ['Noch ' + r.rest + ' Glas: ' + gl];
-    if (abgelenkt) kopf.push('Probst steckt in der Hecke. Himmelsbach filmt. Jetzt tauschen, für die Gruppe.');
+    if (!finale && r.ort === 'disko' && r.getraenk === 'kurzer' && r.rest === 2) zeilen.push({ label: 'Shot-Train: zwei Kurze in 5 s', id: 'minispiel', daten: 'shottrain', anRunde: true });
+    if (Saufi.Runden.duellMoeglich(r)) zeilen.push({ label: 'Bierdeckel-Gericht: Duell fordern', rechts: '±1 Glas', id: 'runde_duell' });
+    if (Saufi.Runden.rouletteMoeglich(r)) zeilen.push({ label: 'Roulette-Kurzer: ein Glas ist Wasser', id: 'runde_roulette_menue' });
+    var kopf = [(r.titel ? r.titel + ' · ' : '') + 'Noch ' + r.rest + ' Glas: ' + gl + (pils > 0 ? ' (davon ' + pils + ' Pils)' : '')];
+    if (finale && r.finaleName) kopf.push('Kehraus: ' + r.finaleName + '. ' + Saufi.Runden.FINALE_KEIN_TAUSCH);
+    if (Saufi.Runden.duellMoeglich(r)) kopf.push('Duell: drei saubere Flips, dann wandert ein Pils zu Stöckle. Verloren: eins mehr.');
+    if (finale) { /* kein Tauschen im Kehraus */ }
+    else if (abgelenkt) kopf.push('Probst steckt in der Hecke. Himmelsbach filmt. Jetzt tauschen, für die Gruppe.');
     else if (falle) {
       var mit = Math.round(Saufi.Cheats.chance(S.cheats, minute(S), true) * 100);
       var ohne = Math.round(Saufi.Cheats.chance(S.cheats, minute(S), false) * 100);
@@ -347,8 +418,10 @@
   function waehle(S, e, X) {
     X = stub(X);
     var T = X.T;
-    if (e && e.id && String(e.id).indexOf('mx_') === 0 && S.overlay && S.overlay.id === 'maexle') {
+    if (e && e.id && (String(e.id).indexOf('mx_') === 0 || String(e.id).indexOf('tw_') === 0) && S.overlay && S.overlay.art === 'minispiel') {
+      var vorWahl = S.overlay.fehler || 0, vorScore = S.overlay.score || 0;
       Saufi.Minispiele.wahl(S.overlay, e.id, e.daten);
+      minispielReaktion(S, X, vorScore, vorWahl);
       return;
     }
     switch (e.id) {
@@ -366,6 +439,10 @@
       case 'spender_trinken': S.overlay = null; trinke(S, 'wasser', X); sag(S, 'Wasser. Gut so!', 1.8, 'gut'); break;
       case 'spender_fuellen': S.overlay = null; S.flaschen = Math.min(flaschenMax(S), S.flaschen + 1); sag(S, 'Flasche aufgefüllt (' + flaschenText(S) + ').', 2, 'gut'); T.pling(); erfolgBing(X); break;
       case 'runde_trinken': case 'runde_frei': case 'runde_ablehnen': S.overlay = null; runde(S, e.id, X); break;
+      case 'runde_duell': S.overlay = null; starteMinispiel(S, 'deckel', X, { anRunde: 'duell' }); break;
+      case 'runde_roulette_menue': rouletteMenue(S); break;
+      case 'runde_roulette': S.overlay = null; rouletteWahl(S, X, e.daten); break;
+      case 'runde_zurueck': S.overlay = null; stammtisch(S, X); break;
       case 'spontan_trinken': case 'spontan_ablehnen': S.overlay = null; spontanWahl(S, e.id, X); break;
       case 'playlist': playlistOverlay(S, X); break;
       case 'pl_start':
@@ -381,7 +458,7 @@
       case 'info': infoOverlay(S); break;
       case 'neustart': S.neustart = true; break;
       case 'minispiel': starteMinispiel(S, e.daten, X, { anRunde: !!e.anRunde }); break;
-      case 'mg_aktion': if (S.overlay && S.overlay.art === 'minispiel') Saufi.Minispiele.update(S.overlay, 0, true, minispielOpt(X && X.E)); break;
+      case 'mg_aktion': if (S.overlay && S.overlay.art === 'minispiel') minispielSchritt(S, X, 0, true, minispielOpt(X && X.E)); break;
       case 'panne_ok': loeseAktivePanne(S, 'aktion', X); break;
     }
   }
@@ -389,8 +466,39 @@
   function starteMinispiel(S, id, X, opt) {
     var mg = Saufi.Minispiele.starte(id, S.rng, S.ort);
     if (!mg) return;
-    if (opt && opt.anRunde) mg.anRunde = true;
+    if (opt && opt.anRunde) mg.anRunde = opt.anRunde === 'duell' ? 'duell' : true;
+    if (mg.anRunde === 'duell') {
+      mg.titel = 'Bierdeckel-Gericht'; mg.ziel = 3; mg.dauer = 14;
+      mg.untertitel = 'Duell gegen Stöckle: drei saubere Flips in 14 s.';
+    }
     S.overlay = mg;
+  }
+  // Ein Minispiel-Schritt plus Reaktion (Ton, Pöbelei) auf neue Treffer und Fehlversuche.
+  function minispielSchritt(S, X, dt, aktion, opt) {
+    var mg = S.overlay; if (!mg || mg.art !== 'minispiel') return;
+    var vorScore = mg.score || 0, vorFehler = mg.fehler || 0;
+    Saufi.Minispiele.update(mg, dt, aktion, opt);
+    minispielReaktion(S, X, vorScore, vorFehler);
+  }
+  // v0.38: Fehlversuch → freche Zeile eines anwesenden NPCs (höchstens alle 2,5 s) und dumpfer Ton; Treffer → kurzer Klick.
+  function minispielReaktion(S, X, vorScore, vorFehler) {
+    var mg = S.overlay; if (!mg || mg.art !== 'minispiel') return;
+    var T = X && X.T;
+    if ((mg.fehler || 0) > vorFehler) {
+      if (T && T.fehler) T.fehler();
+      S.mgFrech = S.mgFrech || { zuletzt: -99, n: 0 };
+      if (S.spielSek - S.mgFrech.zuletzt >= 2.5) {
+        var f = Saufi.Frech.fehlversuch(S.npcs, S.ort, mg.id, S.char && S.char.name, S.mgFrech.n);
+        if (f) {
+          f.npc.blase = { text: f.text, rest: Saufi.Hinweise.blaseDauer(f.text) };
+          mg.poebel = f.npc.char.name + ': ' + f.text;
+          mg.untertitel = mg.poebel;
+          S.mgFrech.zuletzt = S.spielSek; S.mgFrech.n += 1;
+        }
+      }
+    } else if ((mg.score || 0) > vorScore) {
+      if (T && T.treffer) T.treffer(mg.id);
+    }
   }
   function beendeMinispiel(S, X) {
     var mg = S.overlay;
@@ -409,7 +517,25 @@
       }
       mg.anRunde = false;
     }
+    if (mg.anRunde === 'duell') {
+      S.overlay = null;
+      if (X && X.T && X.T.pling) X.T.pling();
+      duellEnde(S, X, !!mg.erfolg);
+      return;
+    }
     var bel = Saufi.Minispiele.belohnung(mg);
+    // v0.38: Team-Bonus aus Minispielen nur einmal pro Ort, sonst ist die Stimmung nach Runde 2 am Anschlag.
+    if (bel.team > 0) {
+      S.mgTeamOrt = S.mgTeamOrt || {};
+      if (S.mgTeamOrt[S.ort]) { bel.team = 0; bel.text = (bel.text || '') + ' (Team-Bonus gibt es hier nur einmal.)'; }
+      else S.mgTeamOrt[S.ort] = true;
+    }
+    if (bel.freiGlas) { S.runden.freiGlas = Math.max(S.runden.freiGlas || 0, bel.freiGlas); }
+    if (bel.anwaerter) Object.keys(bel.anwaerter).forEach(function (id) {
+      var rs = S.runden;
+      if (rs.anwaerter[id] === undefined || rs.aufgenommen[id]) return;
+      rs.anwaerter[id] = Math.max(0, Math.min(99, rs.anwaerter[id] + bel.anwaerter[id]));
+    });
     Saufi.Punkte.add(S.punkte, bel.punkte || 0, 'Minispiel');
     if (bel.pegel) S.fig.pegel = Math.max(0, Math.min(4, S.fig.pegel + bel.pegel));
     if (bel.alle) S.npcs.forEach(function (n) { if (n.aktiv && !n.liegt) Saufi.Pegel.addPegel(n.fig, 0.08); });
@@ -429,6 +555,16 @@
     if (ef.stand) S.fig.stand = Math.max(0, Math.min(100, S.fig.stand + ef.stand));
     if (ef.pegel) S.fig.pegel = Math.max(0, Math.min(4, S.fig.pegel + ef.pegel));
     sag(S, res.def.text + ' → erledigt!' + (ef.punkte ? ' +' + ef.punkte : ''), 3, 'gut');
+    // v0.38: glas_verwechselt während einer laufenden Runde zählt als Tausch ohne Risiko.
+    var lauf = Saufi.Runden.aktive(S.runden);
+    if (res.def.id === 'glas_verwechselt' && lauf && lauf.ort === S.ort) {
+      var fg = Saufi.Runden.freiesGlas(S.runden, lauf, minute(S));
+      if (fg && fg.fertig) {
+        Saufi.NPCs.trinkeRunde(S.npcs, lauf); Saufi.Punkte.add(S.punkte, fg.punkte, 'Mittrunde (verwechselt)');
+        sag(S, 'Glas verwechselt – war Wasser. Die Runde ist durch. +' + fg.punkte, 3, 'gut');
+        nachRunde(S, fg, X, lauf);
+      } else if (fg) sag(S, 'Glas verwechselt – war Wasser. Ein Glas weniger, noch ' + fg.rest + '.', 3, 'gut');
+    }
     if (X && X.T) X.T.pling();
     erfolgBing(X);
     if (S.overlay && S.overlay.art === 'panne') S.overlay = null;
@@ -855,9 +991,12 @@
       if (e.typ === 'warnung') sag(S, 'In 1 Stunde: Runde bei ' + Saufi.Karte.NAMEN[r.ort] + ' (' + Saufi.Uhr.zeitText(r.zeit) + ')', 4, 'info');
       else if (e.typ === 'ausruf') {
         Saufi.Cheats.neueRunde(S.cheats);
-        sag(S, 'RUNDE! Alle mittrinken!', 3, 'gross'); X.T.glocke();
+        sag(S, 'RUNDE! Alle mittrinken!' + (r.titel ? ' ' + r.titel + '.' : ''), 3, 'gross'); X.T.glocke(); if (X.T.duck) X.T.duck(1.5);
+        if (r.ausruf) sag(S, r.ausruf, 4.5, 'info');
         sag(S, 'Tobi: "Wer hat Durst?" Ab zum Stammtisch: ' + Saufi.Karte.NAMEN[r.ort], 4, 'info');
-        if (r.ort === 'disko' && r.getraenk === 'kurzer') sag(S, 'An der Bar: Shot-Train, zwei Kurze in fünf Sekunden.', 3.2, 'info');
+        if (e.finale) sag(S, 'Kehraus: ' + e.finale.name + '. ' + e.finale.kurz + ' Kurze' + (e.finale.pils ? ' + ' + e.finale.pils + ' Pils' : '') + '. Kein Tauschen.', 4, 'info');
+        if (e.freiGlas) sag(S, 'König vom Press11-Deck: ein Glas verschenkt. Noch ' + r.rest + '.', 3.5, 'gut');
+        if (r.ort === 'disko' && r.getraenk === 'kurzer' && r.regel !== 'finale') sag(S, 'An der Bar: Shot-Train, zwei Kurze in fünf Sekunden.', 3.2, 'info');
       } else if (e.typ === 'verpasst') {
         Saufi.NPCs.trinkeRunde(S.npcs, r);
         Saufi.Pegel.schaden(S.fig, -e.effekt.stand); Saufi.Punkte.add(S.punkte, e.effekt.punkte, 'Runde verpasst');
@@ -1044,9 +1183,10 @@
     ereignisRunden(S, Saufi.Runden.tick(S.runden, m), X);
     if (S.zustand === 'ende') return;
     // Aufnahme-Zeremonie in der Disko
-    if (S.ort === 'disko' && S.aufnahmeWartet.length) {
+    // v0.38: Aufnahmen sind bis zum Kehraus nur vorgemerkt; die Taufe läuft in nachRunde/taufe.
+    if (S.taufe && S.ort === 'disko' && S.aufnahmeWartet.length) {
       S.aufnahmeWartet.splice(0).forEach(function (id) {
-        Saufi.Punkte.add(S.punkte, 200, 'Aufnahme'); sag(S, 'WILLKOMMEN IN DER TRUPPE, ' + Saufi.Charaktere.holen(id).name.toUpperCase() + '!', 4, 'gross'); T.fanfare();
+        Saufi.Punkte.add(S.punkte, 200, 'Aufnahme'); sag(S, 'WILLKOMMEN BEI PRESS11, ' + Saufi.Charaktere.holen(id).name.toUpperCase() + '!', 4, 'gross'); T.fanfare();
       });
     }
     // Rauswurf bei Ladenschluss (danach return: kein Umfallen/Eingabe im selben Frame)
@@ -1212,8 +1352,11 @@
       sag(S, 'Himmelsbach filmt: Probst steckt in der Hecke.', 3.2, 'info');
     }
     Saufi.Ereignisse.updatePannen(S.pannen, dt);
-    if (S.rng.next() < dt * 0.015) {
-      var pan = Saufi.Ereignisse.wuerflePanne(S.pannen, S.rng, S.fig.pegel);
+    // v0.38: In Vorwarnung und Frist einer Mittrunde feuern Pannen doppelt so oft, passend zur Runde.
+    var fristR = Saufi.Runden.naechste(S.runden);
+    var inFrist = !!(fristR && (fristR.status === 'aktiv' || fristR.status === 'warnung'));
+    if (S.rng.next() < dt * (inFrist ? 0.03 : 0.015)) {
+      var pan = Saufi.Ereignisse.wuerflePanne(S.pannen, S.rng, S.fig.pegel, inFrist ? { frist: true, runde: fristR } : null);
       if (pan) sag(S, pan.def.text + (pan.def.loesung === 'aktion' ? ' (E)' : pan.def.loesung === 'wasser' ? ' (Q)' : ''), 5, 'info');
     }
     S.tanzBeat = S.ort === 'disko' && (S.boostAktiv || sp.tanzt > 0);
@@ -1248,7 +1391,7 @@
     var o = S.overlay;
     if (!E) return;
     if (o.art === 'minispiel') {
-      Saufi.Minispiele.update(o, 0, false, minispielOpt(E));
+      minispielSchritt(S, X, 0, false, minispielOpt(E));
       if (o.fertig) { beendeMinispiel(S, X); return; }
     }
     var n = o.eintraege.length, aktivIdx = function (d) {
@@ -1365,7 +1508,7 @@
     else if (S.overlay) {
       if (!istPause(S.overlay) && S.zustand === 'spiel') uhrLaeuft(S, dt, X);
       if (S.overlay && S.overlay.spontan && S.zustand === 'spiel') spontanePruefen(S, X, dt);
-      if (S.overlay && S.overlay.art === 'minispiel') Saufi.Minispiele.update(S.overlay, dt, false, minispielOpt(E));
+      if (S.overlay && S.overlay.art === 'minispiel') minispielSchritt(S, X, dt, false, minispielOpt(E));
       if (S.overlay && S.overlay.art === 'minispiel' && S.overlay.fertig) beendeMinispiel(S, X);
       if (S.overlay) { updateOverlay(S, X, E); S.hilfe = ''; }
     }
